@@ -59,35 +59,36 @@ Tides.add(() => {
   /* 近景：離地面不遠，往北斜斜看過去，地平線在畫面上方。S 是一弧度等於幾像素 */
   const near = (lo, la, S, x, y, hz) => ({ lo, la, tilt: 38 * rad, r: (y - hz) / tan(31.6 * rad) / S, S, x, y });
   function shots() {
-    const { x0, x1, y0, y1, w, h } = box, cx = wide ? x0 + w * .5 : W * .5, cy = (y0 + y1) / 2, u = wide ? min(h, w * 1.05) : W, tall = min(1, h / 560 * 390 / W), top = y0 + (wide ? h * .06 : 40);
+    const { x0, y0, w, h } = box, cx = wide ? x0 + w * .5 : W * .5, u = wide ? min(h, w * 1.05) : W, top = y0 + (wide ? h * .06 : 40);
+    /* 第 i 段字幕讓出來的地方：中心的高度、放得下多大的地球、近景的比例 */
+    const zone = i => { const b = wide ? box.y1 : tops[i] - 10, h = b - y0; return { y: (y0 + b) / 2, R: min(h * .46, w * .54), s: wide ? min(w / (9.5 * rad), h / (8.4 * rad)) : min(w / (5.5 * rad), h / (7.4 * rad)), ty: y0 + h * .59, hz: y0 + h * .085 } }, z4 = zone(4), z5 = zone(5), z6 = zone(6), z7 = zone(7), z8 = zone(8);
     /* 寬螢幕的字幕在左邊，地球的左緣要讓開；圓心往右移多少，看的經度就跟著往東轉一點 */
-    const cap = (lo, la, R, t) => { const d = wide ? max(0, x0 + 6 - cx + R) : 0; return far(lo + asin(min(.9, d / R)) / rad * .85, la, R, cx + d, t + R) }, a = at, full = min(h * .46, w * .54), last = tops[beats.length - 1];
-    const t0 = wide ? y0 + h * .12 : max(head + 30, H * .47), r0 = wide ? full * 1.02 : min(W * .545, (H - t0) * .5);      /* 片頭：標題在上面，整顆地球在下面 */
-    const s = wide ? min(w / (9.5 * rad), h / (8.4 * rad)) : min(w / (5.5 * rad), h / (7.4 * rad)), hz = y0 + h * .085, ty = y0 + h * .59;
+    const cap = (lo, la, R, t) => { const d = wide ? max(0, x0 + 6 - cx + R) : 0; return far(lo + asin(min(.9, d / R)) / rad * .85, la, R, cx + d, t + R) }, a = at, last = tops[beats.length - 1];
+    const t0 = wide ? y0 + h * .12 : max(head + 30, H * .47), r0 = wide ? z4.R * 1.02 : min(W * .545, (H - t0) * .5), gx = wide ? min(cx + r0 * .035, W - r0 * .99) : cx + r0 * .035;      /* 片頭：標題在上面，整顆地球在下面 */
     return [
-      [0, far(186, 5, r0, cx + r0 * .035, t0 + r0)],
-      [a[0][1] * .5, far(187, 4, r0 * 1.02, cx + r0 * .035, t0 + r0 - 6)],
+      [0, far(186, 5, r0, gx, t0 + r0)],
+      [a[0][1] * .5, far(187, 4, r0 * 1.02, gx, t0 + r0 - 6)],
       [a[1][0] - .005, cap(214, -7, u * (wide ? .66 : 1.05), top)],
       [a[1][1], cap(162, -7, u * (wide ? .66 : 1.05), top)],
       [a[2][0] + .02, cap(134, -15, u * (wide ? .86 : 1.7), top)],
       [a[2][1], cap(130, -14, u * (wide ? .86 : 1.7), top)],
       [a[3][0] + .025, cap(158, -3, u * (wide ? .66 : 1.02), top)],
       [a[3][1] - .02, cap(219, 0, u * (wide ? .66 : 1.02), top)],
-      [a[4][0] + .02, far(194, -3, full, cx, cy)],
-      [a[4][1], far(190, -3, full, cx, cy)],
-      [a[5][1], far(185, -1, full, cx, cy)],
-      [mix(a[5][1], a[6][0], .55), far(134, 16, full * 1.9, cx, cy + full * .2)],
-      [a[6][0] + .02, near(122.15, 23.75, s, cx, ty, hz)],
-      [a[6][1], near(122.15, 23.75, s, cx, ty, hz)],
-      [a[7][0] + .02, near(121, 23.9, s * .96, cx, ty, hz)],
-      [a[7][1], near(121, 23.9, s * .96, cx, ty, hz)],
-      [a[8][0] - .004, far(-24, 12, full * .92, cx, cy)],
-      [a[8][0] + .02, far(-20, 8, full * .92, cx, cy)],
-      [a[8][1], far(30, -16, full * .92, cx, cy)],
-      [1, far(182, 2, wide ? full : min(W * .46, (last - y0) * .47), cx, wide ? cy : (y0 + last) / 2)]
+      [a[4][0] + .02, far(194, -3, z4.R, cx, z4.y)],
+      [a[4][1], far(190, -3, z4.R, cx, z4.y)],
+      [a[5][1], far(185, -1, z5.R, cx, z5.y)],
+      [mix(a[5][1], a[6][0], .55), far(134, 16, z6.R * 1.9, cx, z6.y + z6.R * .2)],
+      [a[6][0] + .02, near(122.15, 23.75, z6.s, cx, z6.ty, z6.hz)],
+      [a[6][1], near(122.15, 23.75, z6.s, cx, z6.ty, z6.hz)],
+      [a[7][0] + .02, near(121, 23.9, z7.s * .96, cx, z7.ty, z7.hz)],
+      [a[7][1], near(121, 23.9, z7.s * .96, cx, z7.ty, z7.hz)],
+      [a[8][0] - .004, far(-24, 12, z8.R * .92, cx, z8.y)],
+      [a[8][0] + .02, far(-20, 8, z8.R * .92, cx, z8.y)],
+      [a[8][1], far(30, -16, z8.R * .92, cx, z8.y)],
+      [1, far(182, 2, wide ? z8.R : min(W * .46, (last - y0) * .47), cx, wide ? z8.y : (y0 + last) / 2)]
     ];
   }
-  let film;
+  let film, dark;      /* dark：直式畫面裡，字幕後面那塊黑從哪個高度開始 */
   function view(p) {
     let i = 0; while (i < film.length - 2 && p > film[i + 1][0]) i++; const [a, A] = film[i], [b, B] = film[i + 1], t = ramp(p, a, b), lin = k => mix(A[k], B[k], t), lg = k => A[k] * pow(B[k] / A[k], t), lo = lin('lo') * rad, la = lin('la') * rad, tilt = lin('tilt'), r = lg('r'), S = lg('S');
     const T = [cos(la) * cos(lo), cos(la) * sin(lo), sin(la)], N = [-sin(la) * cos(lo), -sin(la) * sin(lo), cos(la)], F = add(T.map(v => -cos(tilt) * v), N, sin(tilt)), Y = add(T.map(v => sin(tilt) * v), N, cos(tilt)), C = add(T, F, -r);
@@ -194,7 +195,7 @@ void main(){
   }
   const vee = (c, x, y, an, q) => { c.moveTo(x - cos(an + .62) * q, y - sin(an + .62) * q); c.lineTo(x, y); c.lineTo(x - cos(an - .62) * q, y - sin(an - .62) * q) };
   /* 箭頭：停在幾個固定的位置附近，順著水流慢慢往前，淡出後再從後面補上。定格時也看得出方向 */
-  function arrows(c, b, clock, alpha, slots, { to = 1, q = 6, drift = 5, i = b.n, line = 1.7, col = '#fff' } = {}) {
+  function arrows(c, b, clock, alpha, slots, { to = 1, q = wide ? 7.4 : 6, drift = 5, i = b.n, line = wide ? 1.9 : 1.7, col = '#fff' } = {}) {
     if (alpha < .01) return; slots.forEach((x, j) => { if (x > to - .01) return; const f = still.matches ? .5 : frac(clock / drift + j * .37), t = tau(b, x) + (f - .5) * drift / b.time, a = alpha * pow(sin(PI * f), .55); if (a < .03 || !spot(b, i, t - .3 / b.time)) return; const x0 = hx, y0 = hy; if (!spot(b, i, t)) return; const an = Math.atan2(hy - y0, hx - x0);
       c.globalCompositeOperation = 'source-over'; c.beginPath(); vee(c, hx, hy, an, q * unitPx); c.lineWidth = (line + 2.6) * unitPx; c.strokeStyle = '#020a14'; c.globalAlpha = a * .75; c.stroke(); c.lineWidth = line * unitPx; c.strokeStyle = col; c.globalAlpha = a; c.stroke(); c.globalCompositeOperation = 'lighter' }); c.globalAlpha = 1;
   }
@@ -216,7 +217,7 @@ void main(){
   function settle(dt) { for (const [k, e] of tagEls) { const g = goal[k] || 0, a = still.matches ? g : (now[k] ?? 0) + (g - (now[k] ?? 0)) * (1 - exp(-dt * 9)), b = abs(a - g) < .004 ? g : a; if (b !== now[k]) { now[k] = b; e.style.opacity = b.toFixed(3) } } }
 
   /* ---------- 整段的狀態 ---------- */
-  let g, B, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const cap = Tides.captions(el), tabs = $('.current-tabs'), veil = $('.current-veil'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
+  const globe = $('canvas'); let g, B, edge = 1, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const cap = Tides.captions(el), tabs = $('.current-tabs'), veil = $('.current-veil'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
   const span = (p, a, b, w = .02) => ramp(p, a, a + w) * (1 - ramp(p, b - w, b));
   function build() {
     B = { n: bundle(NORTH, 24, { loop: true, fine: .16 }), s: bundle(SOUTH, 18, { loop: true, step: 1.5 }), su: bundle(SUMMER, 10, { step: .25, speed: .5, sway: .05, skew: 0 }), wi: bundle(WINTER, 10, { step: .25, speed: .5, sway: .05, skew: 0 }), d: bundle(DEEP, 9, { step: 2, speed: .55, sway: .16 }), u: bundle(SHALLOW, 5, { step: 2, speed: .55, sway: .16 }), tr: bundle(TRADE, 7, { step: 3, lift: 1.03, speed: 3.2, skew: 0, sway: 0 }), we: bundle(WEST, 6, { step: 3, lift: 1.03, speed: 2.6, skew: 0, sway: 0 }), mo: bundle(MONSOON, 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0, sway: 0 }) };
@@ -230,7 +231,7 @@ void main(){
     return {
       p, first, grow: first > 0 ? 1 : key(p, [a[1][0], 0], [a[1][1] - .012, l1], [a[2][0], l1], [a[2][1] - .02, l2], [a[3][0], l2], [mix(a[3][0], a[3][1], .5), l3], [mix(a[3][0], a[3][1], .56), l3], [a[3][1] - .012, 1]), south: key(p, [a[4][0] + .008, 0], [a[4][1] - .012, 1]),
       n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .02, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]),  deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] + .03, 1]),
-      trade: span(p, a[1][0] - .02, a[1][1] + .012), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .008, .014), season: span(p, a[7][0] - .004, a[7][1] + .01, .016), winter: ramp(p, mix(...a[7], .53), mix(...a[7], .6))
+      trade: span(p, a[1][0] - .02, a[1][1] + .012), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .008, .014), season: span(p, a[7][0] - .004, a[7][1] + .01, .016), winter: ramp(p, mix(...a[7], .46), mix(...a[7], .54))
     };
   }
 
@@ -278,8 +279,8 @@ void main(){
     N('kur', 128.6, 22.4, f(2) * ramp(s.grow, mix(l1, l2, .3), mix(l1, l2, .6)), 0); N('tw', v.near > .5 ? 120.9 : 119.7, v.near > .5 ? 23.75 : 23.9, max(f(2), f(6), f(7)), v.near > .5 ? .5 : 1); N('jp', 138, 38.6, f(2), .5, 1); N('as', wide ? 111 : 116.5, wide ? 33 : 38.5, f(2));
     N('npc', clamp(L, 165, 214), 33.5, f(3) * ramp(s.grow, mix(l2, l3, .3), mix(l2, l3, .6))); N('wes', clamp(L, 165, 214), 57, f(3) * s.west, .5, 1); N('cal', 227, 27, f(3) * ramp(s.grow, mix(l3, 1, .3), mix(l3, 1, .6)), 1); N('na', 244, 49, f(3));
     const w = f(5); N('kur', 131, 24, w, 0); N('cal', 229, 27, w, 1); N('eac', 158.5, -29, w, 0); N('per', 277, -27, w, 1); N('eq', clamp(L, 150, 230), 0, max(f(4), w), .5, 1.2);
-    for (let i = 1; i < 5; i++) { const b = B.n, q = (b.n - 1) * b.K + B.day[i], c = b.n * b.K + B.day[i]; if (s.day > .01 && b.V[q] > 0) { const k = 'd' + i, [w, h] = size[k], x = b.X[c] + (b.X[q] - b.X[c]) * 1.2 + 7 * unitPx, y = b.Y[c] + (b.Y[q] - b.Y[c]) * 1.2 - h / 2; if (x + w < W - 4) { placed.push([x, y, x + w, y + h]); goal[k] = s.day * (s.trip >= i ? 1 : .45); tagEls.get(k).style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)` } } }
-    N('cape', 120.84, 21.9, s.day, .5, 0, 0, 6); N('kur2', 124.4, 22.9, f(7), 0); N('scs', 119.7, 22.1, s.season * (1 - s.winter)); N('ccc', 119.6, 22.9, s.season * s.winter); N('swm', 117.2, 25.1, s.season * (1 - s.winter)); N('nem', 117.2, 25.1, s.season * s.winter);
+    for (let i = 1, roof = 1e4; i < 5; i++) { const b = B.n, q = (b.n - 1) * b.K + B.day[i], c = b.n * b.K + B.day[i]; if (s.day > .01 && b.V[q] > 0) { const k = 'd' + i, [w, h] = size[k], x = b.X[c] + (b.X[q] - b.X[c]) * 1.2 + 7 * unitPx, y = min(roof, b.Y[c] + (b.Y[q] - b.Y[c]) * 1.2 - h / 2); roof = y - h; if (x + w < W - 4) { placed.push([x, y, x + w, y + h]); goal[k] = s.day * (s.trip >= i ? 1 : .45); tagEls.get(k).style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)` } } }
+    N('cape', 120.84, 21.9, s.day, .5, 0, 0, 6); N('kur2', 122.6, 22.3, f(7)); N('scs', 119.7, 22.1, s.season * (1 - s.winter)); N('ccc', 119.15, 22.5, s.season * s.winter); N('swm', wide ? 116.6 : 118, 27.7, s.season * (1 - s.winter)); N('nem', wide ? 116.6 : 118, 27.7, s.season * s.winter);
     const d = s.deep * (1 - ramp(p, .965, .985)); N('nad', -30, 63, d, .5, 1, 0, -8); N('aad', -40, -66, d, .5, 0, 0, 8); N('dw', -26, -8, d * ramp(s.sink, .26, .34), 0);
   }
   const me = Tides.scene(el, {
@@ -291,14 +292,16 @@ void main(){
       g.texture('earth', Tides.asset('earth.webp'), { mip: true, wrap: true }).then(() => { lit = true; was = -1; me.redraw() });
     },
     frame(p, t, dt) {
-      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) { measure(); film = shots(); unitPx = wide && W >= 960 ? 1.25 : 1; was = -1 } if (!g) return;
+      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) { measure(); film = shots(); dark = at.slice(1).flatMap(([a, z], i) => [a, z].map(q => [q, tops[i + 1] - H * (i === 5 ? .08 : .16)])); veil.classList.toggle('current-side', wide); unitPx = wide && W >= 960 ? 1.25 : 1; was = -1 } if (!g) return;
+      /* 從上一段捲進來，地球從黑暗裡亮起來；往下一段離開，再暗下去。只改透明度，不用重畫 */
+      if (!still.matches) { const r = el.getBoundingClientRect(), e = +(ramp(1 - r.top / H, .3, .95) * (1 - ramp(1 - r.bottom / H, 0, .55))).toFixed(3); if (e !== edge) { edge = e; for (const c of [globe, base, live]) c.style.opacity = e } }
       if (lit && seen < 1) { seen = still.matches ? 1 : min(1, seen + dt * 1.2); was = -1 }
       const s = state(p), v = view(p), moved = p !== was; clock = still.matches ? 7 : clock + dt * 92 * unitPx / (v.S * rad);
       if (moved) {
         was = p; paintBase(s, v); const lx = mix(-.55, .52, v.near), ly = mix(.62, .52, v.near), lz = mix(-.62, .62, v.near), M = unit(add(add(v.X.map(q => q * lx), v.Y, ly), v.F, lz));
-        g.fit(); const texel = v.S * rad / 93 * (g.w ? $('canvas').width / g.w : 1);
+        g.fit(); const texel = v.S * rad / 93 * (g.w ? globe.width / g.w : 1);
         g.set({ C: v.C, X: v.X, Y: v.Y, Z: v.F, A: [v.x / H, 1 - v.y / H, v.f / H], L: M, G: [s.grow > 0 ? s.n * mix(1, .42, v.near) : 0, s.grow >= 1 ? 1.1 : s.grow, s.s, s.south >= 1 ? 1.1 : s.south], Q: [s.deep, clamp(.5 / max(texel, 1), .06, .5), s.sink >= 1 ? 1.1 : s.sink], seen, sort: s.sort, shine: v.near, E: [...tipOf(s)], fade: 1 - .6 * ramp(p, .975, 1) }).draw(t, dt);
-        veil.style.opacity = wide ? 1 : ramp(p, .04, .1).toFixed(3); const m = s.season; tabs.style.opacity = m.toFixed(3); tabs.style.visibility = m < .01 ? 'hidden' : 'visible'; tabs.style.left = (wide ? box.x0 + box.w / 2 : W / 2) + 'px'; thumb.style.transform = `translateX(${(s.winter * 100).toFixed(1)}%)`; btn.forEach((b, i) => (s.winter > .5) === !!i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); words(s, v);
+        veil.style.opacity = wide ? 1 : ramp(p, .04, .1).toFixed(3); veil.style.transform = wide ? '' : `translate3d(0,${key(p, ...dark).toFixed(1)}px,0)`; const m = s.season; tabs.style.opacity = m.toFixed(3); tabs.style.visibility = m < .01 ? 'hidden' : 'visible'; tabs.style.left = (wide ? box.x0 + box.w / 2 : W / 2) + 'px'; thumb.style.transform = `translateX(${(s.winter * 100).toFixed(1)}%)`; btn.forEach((b, i) => (s.winter > .5) === !!i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); words(s, v);
       }
       settle(dt); paintLive(s, v, t);
     }
