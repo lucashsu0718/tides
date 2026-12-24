@@ -1,0 +1,46 @@
+<section class="scene dark dive" style="--len:680vh" aria-labelledby="dive-h">
+<div class="pin">
+<canvas aria-hidden="true"></canvas>
+<div class="still dive-still" aria-hidden="true"><i></i></div>
+<div class="safe">
+<!-- 剖面圖：北緯 25° 附近，和第 4 節的圖同一組數字。這裡寫的是畫好的樣子，沒有 JavaScript 時就看它；有的話由 40-dive.js 接手 -->
+<svg class="dive-chart" viewBox="0 0 350 424" role="img" aria-label="海水溫度隨深度的變化。最上面是混合層，水溫幾乎不變。往下到約 1,000 公尺是斜溫層，水溫迅速下降。再往下是深水層，又冷又幾乎不變。" focusable="false">
+<defs>
+<linearGradient id="dive-heat" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="284" y2="0"><stop offset=".12" stop-color="#56b2ff"/><stop offset=".28" stop-color="#9ed2ff"/><stop offset=".42" stop-color="#f4f1ea"/><stop offset=".55" stop-color="#ffc48f"/><stop offset=".72" stop-color="#ff8a3c"/><stop offset="1" stop-color="#ff7430"/></linearGradient>
+<linearGradient id="dive-lit" x1="0" x2="1"><stop stop-color="#cfe6ff" stop-opacity="0"/><stop offset="1" stop-color="#cfe6ff" stop-opacity=".16"/></linearGradient>
+<clipPath id="dive-clip"><rect x="0" y="0" width="350" height="424"/></clipPath>
+</defs>
+<g class="dive-bands"><rect data-f="band"/><rect data-f="band"/><rect data-f="band"/></g>
+<g class="dive-ticks">
+<path data-f="axis" d="M44 34H284M44 34V414"/>
+<g data-t="0"><path d="M44 34v-5"/><text x="44" y="20" text-anchor="middle">0</text></g>
+<g data-t="10"><path d="M124 34v-5"/><text x="124" y="20" text-anchor="middle">10</text></g>
+<g data-t="20"><path d="M204 34v-5"/><text x="204" y="20" text-anchor="middle">20</text></g>
+<g data-t="30"><path d="M284 34v-5"/><text x="284" y="20" text-anchor="middle">30°C</text></g>
+<g data-z="0"><path d="M44 34h-5"/><text x="34" y="34" text-anchor="end">0</text></g>
+<g data-z="250" opacity="0"><path d="M44 81.5h-5"/><text x="34" y="81.5" text-anchor="end">250</text></g>
+<g data-z="500"><path d="M44 129h-5"/><text x="34" y="129" text-anchor="end">500</text></g>
+<g data-z="750" opacity="0"><path d="M44 176.5h-5"/><text x="34" y="176.5" text-anchor="end">750</text></g>
+<g data-z="1000"><path d="M44 224h-5"/><text x="34" y="224" text-anchor="end">1,000</text></g>
+<g data-z="1500"><path d="M44 319h-5"/><text x="34" y="319" text-anchor="end">1,500</text></g>
+<g data-z="2000"><path d="M44 414h-5"/><text x="34" y="414" text-anchor="end">2,000</text></g>
+</g>
+<path class="dive-cut" data-f="cut" d="M44 58.5H284"/><path class="dive-cut" data-f="cut" d="M44 224H284"/>
+<g class="dive-others" opacity="0"><path data-f="other"/><path data-f="other"/><path data-f="other"/><path data-f="other"/></g>
+<g clip-path="url(#dive-clip)"><path class="dive-halo" data-f="line"/><path class="dive-line" data-f="line" d="M216 34L216 58.5L207.5 58.7L203.2 62.5L197 67.2L190.4 72L184.2 76.8L178.1 81.5L172.2 86.2L166.4 91L144.8 110L125.6 129L110.4 148L99.4 167L90.8 186L84.5 205L80 224L76.9 243L74.1 262L71.7 281L69.7 300L68 319L66.5 338L65.3 357L64.1 376L63.2 395L62.4 414"/></g>
+<g class="dive-names" text-anchor="end"><g data-f="name"><text class="d" x="346" y="42">混合層</text><text x="346" y="60">幾乎不變</text></g><g data-f="name"><text class="d" x="346" y="134">斜溫層</text><text x="346" y="152">迅速下降</text></g><g data-f="name"><text class="d" x="346" y="312">深水層</text><text x="346" y="330">幾乎不變</text></g></g>
+<text class="d dive-none" data-f="none" text-anchor="end" opacity="0">看不出分層</text>
+<g data-f="dot" opacity="0"><path class="dive-read"/><circle class="dive-glow" r="15"/><circle class="dive-dot" r="4.5"/></g>
+</svg>
+<p class="dive-gauge" aria-hidden="true"><b class="num" data-f="depth">0</b><i>公尺</i><em class="num"><span data-f="temp">21.5</span><small>°C</small></em></p>
+<div class="beat" data-at="0 .115"><p class="eyebrow d">溫度與深度</p><h2 id="dive-h">往下潛，<wbr>海分三層。</h2><p>潛到幾十公尺還是溫水，再往下幾百公尺，卻冷得像冰箱。</p></div>
+<div class="beat" data-at=".15 .32"><h3>混合層，<wbr>上下同溫。</h3><p>波浪和海流不停攪拌，水溫從上到下幾乎不變。厚度從數公尺到數百公尺。</p></div>
+<div class="beat" data-at=".345 .525"><h3>斜溫層，<wbr>水溫急降。</h3><p>混合層底到約 <span>1,000 公尺</span>，水溫迅速下降。上面暖而輕，下面冷而重，最穩定，像一個蓋子隔開上下。</p></div>
+<div class="beat" data-at=".55 .71"><h3>深水層，<wbr>又冷又暗。</h3><p>一直到海底都不易得到上層的熱，水溫普遍低於 <span>4°C，</span>幾乎不再變化。</p></div>
+<div class="beat dive-pick" data-at=".745 .92"><h3 id="dive-p">換個緯度看看。</h3>
+<div class="dive-tabs" role="radiogroup" aria-labelledby="dive-p"><i aria-hidden="true"></i><button type="button" role="radio" aria-checked="true">低緯</button><button type="button" role="radio" aria-checked="false" tabindex="-1">中緯夏</button><button type="button" role="radio" aria-checked="false" tabindex="-1">中緯冬</button><button type="button" role="radio" aria-checked="false" tabindex="-1">高緯</button></div>
+<div class="dive-says" aria-live="polite"><p><b>低緯：</b>表面最暖，上下溫差最大，分層最明顯。</p><p><b>中緯夏：</b>表面曬得又暖又輕，攪不下去，混合層平均只剩約 <span>20 公尺。</span></p><p><b>中緯冬：</b>風大，表面的水又變冷變重，混合層平均約 <span>150 公尺。</span></p><p><b>高緯：</b>從海面到深處都冷，看不出分層。</p></div></div>
+<div class="beat dive-end" data-at=".945 1"><h3>看快慢，<wbr>不看高低。</h3><p>三層是依水溫隨深度變化的快慢分的。</p><ul><li><a class="more" href="#s3" data-go="3"><i>3</i>海面水溫</a></li><li><a class="more" href="#s4" data-go="4"><i>4</i>海溫的三層</a></li><li><a class="more" href="#s5" data-go="5"><i>5</i>海水的密度與溫鹽圖</a></li></ul></div>
+</div>
+</div>
+</section>
