@@ -24,10 +24,12 @@ Tides.add(() => {
     if (e) for (let k = 0; k < Z.length; k++) { const r = rho(t[k]), was = pe; a += r * DZ; b += r * DZ * (Z[k] + DZ / 2); pe = 9.81 * (b - a * (Z[k] + DZ) / 2); if (pe >= e && k) { const m = sum / k; return [Z[k] + clamp((e - was) / (pe - was || 1)) * DZ, t.map((v, i) => i < k ? m : v)] } sum += t[k] }
     return [0, t];
   }
+  /* 前後取平均：線的轉折才不會像一級階梯。混合層底附近只取前後 15 公尺，深處取 45 公尺 */
+  const blur = (t, n) => t.map((_, i) => { let s = 0; for (let j = -n; j <= n; j++) s += (n + 1 - Math.abs(j)) * t[clamp(i + j, 0, t.length - 1)]; return s / (n + 1) ** 2 });
   function water(lat, summer, wind = 1) {
     const i = Math.min(6, Math.floor(lat / 10)), f = lat / 10 - i, deep = Z.map(pchip(DEP, BASE[i].map((v, j) => mix(v, BASE[i + 1][j], f)))), u = line(lat, LAT, WIND[+summer]), sun = a => deep.map((v, k) => v + a * Math.exp(-Z[k] / 28)); let a = 0;
     if (summer) { const want = line(lat, LAT, AUG); a = want - deep[0]; for (let n = 0; n < 12; n++) a += want - stir(sun(a), 9 * u ** 3)[1][0] }      /* 夏季表面多一層曬熱的水 */
-    const [h, t] = stir(sun(a), 9 * (u * wind) ** 3); return { h, on: h ? 1 : 0, t: t.map((_, i) => [1, 2, 3, 4, 3, 2, 1].reduce((s, w, j) => s + w * t[clamp(i + j - 3, 0, t.length - 1)], 0) / 16) };      /* 前後 15 公尺取平均，轉折才不會像一級階梯 */
+    const [h, t] = stir(sun(a), 9 * (u * wind) ** 3), near = blur(t, 3), far = blur(t, 9); return { h, on: h ? 1 : 0, t: near.map((v, i) => mix(v, far[i], ramp(Z[i], h + 15, h + 130))) };
   }
 
   /* ---------- 捲到哪裡、沉到多深：讀字幕的時候慢，字幕之間快 ---------- */
@@ -37,7 +39,7 @@ Tides.add(() => {
   /* ---------- 水 ---------- */
   const FRAG = `
 uniform vec4 A,B,M,Q;uniform vec3 C0,C1;
-/* A：仰角、離海面多遠、沉過的路、拖影　B：海面、光柱、粒子、深海微光的亮度　M：月光在水裡的方向、焦距　Q：上緣有多黑、溫度交界離鏡頭多高、多明顯 */
+/* A：仰角、離海面多遠、沉過的路、拖影　B：海面、光柱、粒子、深海微光的亮度　M：月光在水裡的方向、焦距　Q：上緣（正）或下緣（負）有多黑、溫度交界離鏡頭多高、多明顯、微光到哪裡為止 */
 /* 波面的傾斜：十二道不同方向的波疊起來，一道尖的朝上、一道尖的朝下，閃光才會碎。越遠的地方，細的波越看不見 */
 vec2 swell(vec2 P,float fp){
   vec2 s=vec2(0.);float f=2.3,a=1.,an=.7;
@@ -74,9 +76,9 @@ void main(){
     c+=(C0*2.6+vec3(.0,.006,.012))*min(1.,.20/a)*exp(-max(s,0.)*.75)*smoothstep(-.22,.22,Q.y*sign(y))*(.35+1.1*n)*Q.z;}
   /* 細屑：三層，遠近不同，往上走的快慢也不同；偶爾一粒離鏡頭很近，糊成一團 */
   if(B.z>.002)c+=(vec3(.52,.80,.95)*(snow(p,8.,1.,.0026,.62)*.30+snow(p+3.3,15.,.6,.0015,.50)*.30+snow(p+7.7,29.,.34,.0010,.45)*.22)+vec3(.30,.62,.80)*snow(p+1.9,2.6,1.6,.017,.72)*.035)*B.z*(.3+.7*k);
-  /* 深海裡偶爾一點藍綠色的微光 */
-  if(B.w>.002){vec2 q=(p-vec2(0.,A.z*.5))*4.,i=floor(q);float h=hash(i+91.7);if(h>.80){vec2 o=q-i-.25-.5*vec2(hash(i+2.2),hash(i+5.5));float d=dot(o,o),b=pow(max(0.,sin(T*.35+h*200.)),6.);c+=vec3(.10,.80,.72)*(exp(-d*5200.)*.55+exp(-d*320.)*.035)*b*B.w;}}
-  c*=1.-Q.x*smoothstep(.20,.5,p.y);
+  /* 深海裡偶爾一點藍綠色的微光。只在圖旁邊的水裡，才不會被看成圖上的點 */
+  if(B.w>.002&&p.x<Q.w){vec2 q=(p-vec2(0.,A.z*.5))*4.,i=floor(q);float h=hash(i+91.7);if(h>.80){vec2 o=q-i-.25-.5*vec2(hash(i+2.2),hash(i+5.5));float d=dot(o,o),b=pow(max(0.,sin(T*.35+h*200.)),6.);c+=vec3(.10,.80,.72)*(exp(-d*5200.)*.55+exp(-d*320.)*.035)*b*B.w;}}
+  c*=1.-max(Q.x,0.)*smoothstep(.20,.5,p.y)-max(-Q.x,0.)*smoothstep(-.08,-.49,p.y);      /* 上接黑色的太空，下接黑色的下一段，邊緣都收到全黑 */
   gl_FragColor=vec4(film(c,gl_FragCoord.xy),1.);}`;
 
   /* ---------- 版面。字幕多高由瀏覽器排出來，所以量過才知道圖可以用哪一塊 ---------- */
@@ -86,18 +88,19 @@ void main(){
   let W = 0, H = 0, big = 1, wide = false, G;
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; wide = matchMedia('(min-aspect-ratio:11/10) and (min-width:40rem)').matches; big = W >= 960 ? 1.3 : 1;
-    const l = gauge.offsetLeft, r = l + gauge.offsetWidth, bar = document.querySelector('.bar')?.offsetHeight || 48, gap = clamp(H * .03, 14, 28), top = b => b.offsetTop - gap, low = H - clamp(H * .08, 20, 72), y0 = gauge.offsetTop + gauge.offsetHeight + 32 * big, y1 = bar + clamp(H * .05, 34, 60) * (wide ? 1.1 : 1);
+    const l = gauge.offsetLeft, r = l + gauge.offsetWidth, bar = document.querySelector('.bar')?.offsetHeight || 48, gap = clamp(H * .038, 26, 38), top = b => b.offsetTop - gap, low = H - clamp(H * .08, 20, 72), y0 = gauge.offsetTop + gauge.offsetHeight + 32 * big, y1 = bar + clamp(H * .05, 34, 60) * (wide ? 1.1 : 1);
     G = { x0: l + 44 * big, x1: r - 65 * big, r, A: [y0, wide ? low : Math.min(...beats.slice(1, 4).map(top))], B: [y1, wide ? low : top(beats[4])], C: [y1, wide ? low : top(beats[5])] }; set(art, { viewBox: `0 0 ${W} ${H}` }); set(grad, { x1: G.x0, x2: G.x1 });
   }
 
   /* ---------- 剖面圖 ---------- */
+  const note = $('.dive-note'), NOTE = [note.textContent, note.dataset.other];
   let base, kinds, cur, from, go = 1, pick = 0; const LIST = Z.map((_, i) => i).filter(i => i <= 80 ? i % 2 === 0 : i % 8 === 0), path = (t, X, Y) => 'M' + LIST.map(i => X(t[i]).toFixed(1) + ' ' + Y(Z[i]).toFixed(1)).join('L');
   /* d：鏡頭的深度。u：0 是北緯 25°、縱軸到 2,000 公尺；1 是選到的緯度、縱軸到 1,000 公尺 */
   function chart(p, d, u) {
     const up = ramp(p, .73, .775), end = ramp(p, .92, .955), [y0, y1] = [0, 1].map(i => mix(mix(G.A[i], G.B[i], up), G.C[i], end)), zm = mix(DEEP, LID, u), X = t => G.x0 + t / 30 * (G.x1 - G.x0), Y = z => y0 + z / zm * (y1 - y0);
-    const t = u ? base.t.map((v, i) => mix(v, cur.t[i], u)) : base.t, h = mix(base.h, cur.h, u), on = mix(1, cur.on, u), now = line(d, Z, t), yd = Math.min(Y(d), y1), x = X(now);
-    art.style.opacity = ramp(p, .095, .145).toFixed(3); if (p < .09) return now;
-    set(F.axis[0], { d: `M${G.x0} ${y0}H${G.x1}M${G.x0} ${y0}V${y1}` }); set(F.sunk[0], { d: `M${G.x0} ${y0}V${yd}` });
+    const t = u ? base.t.map((v, i) => mix(v, cur.t[i], u)) : base.t, h = mix(base.h, cur.h, u), kept = mix(1, cur.on, u), on = ramp(kept, .5, 1), now = line(d, Z, t), yd = Math.min(Y(d), y1), x = X(now);
+    const seen = ramp(p, .095, .145); art.style.opacity = seen.toFixed(3); note.style.opacity = (seen * clamp(Math.abs(u - .5) * 4 - .4)).toFixed(3); say(note, u > .5 ? NOTE[1] : NOTE[0]); if (p < .09) return now;
+    set(F.unit[0], { x: G.x0 - 13 * big, y: y0 - 15 * big }); set(F.axis[0], { d: `M${G.x0} ${y0}H${G.x1}M${G.x0} ${y0}V${y1}` }); set(F.sunk[0], { d: `M${G.x0} ${y0}V${yd}` });
     ticks.forEach(({ e, t, z }) => {
       const [m, s] = e.children; if (t !== undefined) { set(m, { d: `M${X(t)} ${y0}v-5` }); set(s, { x: X(t), y: y0 - 15 * big }); return }
       const y = Y(z); set(m, { d: `M${G.x0} ${y}h-5` }); set(s, { x: G.x0 - 10, y }); set(e, { opacity: (z % 500 ? u : 1) * clamp((y1 + 9 - y) / 9) });
@@ -112,7 +115,7 @@ void main(){
       set(F.span[i], { d: `M${G.x1 + 9 * big} ${Y(from) + 2}V${Math.max(Y(from) + 2, Math.min(Y(to), yd) - 2)}`, opacity: seen * on * mix(.34, 1, lit) * clamp((y1 - Y(from)) / 20) });
       set(n, { opacity: seen * on * mix(.62, 1, lit) * clamp((y1 - y - 12) / 24) }); [0, 18.5].forEach((dy, j) => set(n.children[j], { x: G.x1 + 17 * big, y: y + dy * big })); set(n.children[1], { opacity: lit });
     });
-    set(F.none[0], { x: G.r, y: mix(y0, y1, .42), opacity: u * (1 - on) });
+    set(F.none[0], { x: G.r, y: mix(y0, y1, .42), opacity: ramp(kept, .5, 0) });
     set(F.dot[0], { opacity: 1 - u }); F.dot[0].querySelectorAll('circle').forEach(e => set(e, { cx: x, cy: yd })); set(read, { d: `M${G.x0} ${yd}H${x}` }); orb.style.color = tint(now);
     return now;
   }
@@ -140,14 +143,14 @@ void main(){
       const d = sink(p), u = ramp(p, .735, .78) * (1 - ramp(p, .92, .955)), now = chart(p, d, u), on = ramp(p, .085, .135) * (1 - ramp(p, .712, .732));
       gauge.style.opacity = on.toFixed(3); gauge.style.visibility = on < .01 ? 'hidden' : 'visible'; say(F.depth[0], comma(Math.round(d))); say(F.temp[0], now.toFixed(1)); F.temp[0].parentNode.style.color = tint(now);
       const S = .28 * d ** .4, to = still.matches || !dt ? 0 : clamp(Math.abs(S - was) / dt / 120, 0, .05); v = mix(v, to, .3); was = S;
-      if (!g) { soft.style.transform = `translate3d(0,${(-ramp(Math.sqrt(d), 0, 38) * 76).toFixed(2)}%,0)`; return }
+      if (!g) { soft.style.transform = `translate3d(0,${(-76 * (1 - Math.exp((1.22 - Math.sqrt(d)) / 14))).toFixed(2)}%,0)`; return }
       const q = Math.sqrt(d), k = W > H ? 1 : 0, m = [mix(.12, -.42, k), .86, mix(.44, .42, k)], n = Math.hypot(...m);
       g.set({
         A: [key(p, [0, .80], [.05, .74], [.20, .12], [.27, 0], [1, 0]), 1.9 + (d - 1.5) * .2, S, v], M: [...m.map(x => x / n), .85],
         B: [1 - ramp(d, 20, 70), key(q, [0, .55], [3, 1], [7, 1], [10.5, .5], [14.5, 0], [50, 0]), key(q, [0, .7], [6, 1], [12, .62], [20, .34], [45, .22]), ramp(d, 900, 1500)],
         C0: key(q, [0, [.0009, .024, .046]], [4.7, [.0010, .028, .058]], [10.6, [.0008, .019, .050]], [17, [.0006, .0140, .046]], [27, [.0003, .0062, .0245]], [34, [.0002, .0030, .0125]], [45, [.0001, .0012, .0054]]),
         C1: key(q, [0, [.0001, .0028, .0074]], [4.7, [.0001, .0030, .0090]], [10.6, [.0001, .0025, .0092]], [17, [.0001, .0019, .0076]], [27, [.0001, .0008, .0037]], [34, [.0001, .0005, .0023]], [45, [.0001, .0003, .0014]]),
-        Q: [1 - ramp(p, 0, .05), (d - base.h) / 60, ramp(d, 60, 110) * (1 - ramp(d, 220, 420)), 0]
+        Q: [1 - ramp(p, 0, .05) - ramp(p, .9, .98), (d - base.h) / 60, ramp(d, 60, 110) * (1 - ramp(d, 220, 420)), wide ? (G.x0 - 70 - W / 2) / H : -9]
       }).draw(t, dt);
     }
   });
