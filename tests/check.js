@@ -208,10 +208,12 @@ const GROUPS = {
   },
 
   async theme(t) {
-    const p = await open('#s3', { colorScheme: 'light' }), look = async () => { await wait(60); return p.evaluate(() => [getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' ? '深' : '淺', K.$('meta[name=theme-color]').content, K.$('#btnTheme').textContent, K.log().theme || '沒存'].join()) };
-    const a = await look(); await p.emulateMedia({ colorScheme: 'dark' }); const b = await look(); await p.emulateMedia({ colorScheme: 'light' }); t.ok('沒選過就跟著系統，系統變了也跟著變', a === '淺,#ffffff,夜間,沒存' && b === '深,#000000,日間,沒存', a + '／' + b);
-    await p.click('#btnTheme'); const c = await look(); await p.reload(); const d = await look(); t.ok('按一下變成夜間，重新整理還在', c === '深,#000000,日間,dark' && c === d, c + '／' + d);
-    await p.click('#btnTheme'); await p.emulateMedia({ colorScheme: 'dark' }); await p.reload(); const e = await look(); t.ok('選了日間，系統是夜間也不變', e === '淺,#ffffff,夜間,light', e);
+    const p = await open('#s3', { colorScheme: 'light' }), look = async want => { /* 電腦忙的時候，系統換配色的通知會晚一點到，所以等到狀態對了為止，最多 2 秒 */
+      const now = () => p.evaluate(() => [getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' ? '深' : '淺', K.$('meta[name=theme-color]').content, K.$('#btnTheme').textContent, K.log().theme || '沒存'].join());
+      for (let i = 0; i < 40; i++) { await wait(50); if (await now() === want) break } return now() };
+    const day = '淺,#ffffff,夜間,沒存', night = '深,#000000,日間,沒存', a = await look(day); await p.emulateMedia({ colorScheme: 'dark' }); const b = await look(night); await p.emulateMedia({ colorScheme: 'light' }); t.ok('沒選過就跟著系統，系統變了也跟著變', a === day && b === night, a + '／' + b);
+    const dark = '深,#000000,日間,dark'; await p.click('#btnTheme'); const c = await look(dark); await p.reload(); const d = await look(dark); t.ok('按一下變成夜間，重新整理還在', c === dark && d === dark, c + '／' + d);
+    await p.click('#btnTheme'); await p.emulateMedia({ colorScheme: 'dark' }); await p.reload(); await wait(200); const e = await look('淺,#ffffff,夜間,light'); t.ok('選了日間，系統是夜間也不變', e === '淺,#ffffff,夜間,light', e);
     const h = await open('', { colorScheme: 'light' }); t.ok('首頁的狀態列跟著開場的深色', await h.evaluate(() => K.$('meta[name=theme-color]').content) === '#000000'); p.errs.push(...h.errs); return p;
   },
 
