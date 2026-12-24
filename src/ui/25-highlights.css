@@ -1,0 +1,59 @@
+/* 七個重點：一排可以左右滑的大卡片。捲動完全交給瀏覽器，25-highlights.js 只更新圓點和按鈕。
+   每張圖畫在 400×640 的格子裡，寬度跟著卡片、底邊對齊卡片底邊；卡片比較矮時，少掉的是上面的夜空 */
+.highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(24.5rem,62vh,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem)}
+.hl-row{display:flex;gap:var(--hl-gap);margin:-.5rem 0;padding:.5rem var(--hl-x);list-style:none;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--hl-x);scrollbar-width:none}
+.hl-row::-webkit-scrollbar{display:none}
+.hl-row>li{flex:none;width:var(--hl-w);scroll-snap-align:start;scroll-snap-stop:always}
+.hl-card{position:relative;display:block;height:var(--hl-h);border-radius:calc(var(--r) + .25rem);overflow:hidden;isolation:isolate;background:var(--card);color:var(--fg);-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
+.hl-card:hover{text-decoration:none}.hl-card:active{transform:scale(.985)}
+.hl-txt{position:relative;padding:1.45rem 1.4rem 0}
+.hl-txt small{display:block;font-size:.92rem;line-height:1.3;color:var(--fg2);letter-spacing:0;margin:0 0 .5rem}
+.hl-txt h3{max-width:7em;font-size:clamp(1.8rem,1.2rem + 3.2vw,2.5rem);line-height:1.14;letter-spacing:-.018em}
+.hl-txt p{margin:.6rem 0 0;font-size:clamp(.88rem,.2rem + 3.1vw,.97rem);line-height:1.5;color:#b4bfca;word-break:keep-all}
+/* 右上角的小箭頭：點下去會到那一節 */
+.hl-card::before,.hl-card::after{content:"";position:absolute;z-index:1;top:1.2rem;right:1.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(235,242,250,.1);transition:background-color .25s}
+.hl-card::after{top:1.86rem;right:1.93rem;width:.5rem;height:.5rem;border-radius:0;background:none;border:solid #dfe8f1;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+/* 圖 */
+.hl-art{position:absolute;z-index:-1;left:-5%;right:-5%;bottom:0;aspect-ratio:400/640}
+.hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl-art text{font:600 14.5px/1 var(--sans);fill:#dfe8f1}
+.hl-moon{position:absolute;border-radius:50%;background:url(moon.webp) center/cover;aspect-ratio:1;translate:-50% -50%}
+.hl-half::after{content:"";position:absolute;inset:-1px;border-radius:50%;background:linear-gradient(var(--hl-sun),rgba(5,8,12,.94) 30%,rgba(5,8,12,.5) 52%,rgba(5,8,12,0) 72%)}
+/* 卡片露出來時動一次：水被拉長、海流往北、暖水往東……沒有 JavaScript 或減少動態時，直接是最後的樣子 */
+@media (prefers-reduced-motion:no-preference){
+ .js .hl-in,.js .hl-ring{opacity:0;transition:opacity 1.1s var(--ease),transform 1.9s var(--ease);transition-delay:calc(.12s + var(--hl-d,0)*.2s)}
+ .js .hl-pull{transform:scale(.66,.97);transition:transform 2s var(--ease) .15s}
+ .js .hl-ring{transform:rotate(-20deg);transform-origin:190px 498px}
+ .js .hl-temp .hl-in{transform:scaleX(.8)}
+ .js .hl-up .hl-in{transform:translate(3px,16px)}.js .hl-up .hl-fish{transform:translateX(20px)}
+ .js .hl-kuro .hl-in{transform:translate(-12px,52px)}
+ .js .hl-enso .hl-in{transform:scaleX(.6);transform-origin:46px 0}
+ .js .hl-place .hl-in{transform:translateY(-12px)}
+ .js .hl-on :is(.hl-in,.hl-ring,.hl-pull){opacity:1;transform:none}
+}
+/* 左右滑的時候，圖比卡片慢一點點 */
+@supports (animation-timeline:view(inline)){@media (prefers-reduced-motion:no-preference){
+ .hl-card{view-timeline:--hl-v inline}
+ .hl-art{animation:hl-pan linear both;animation-timeline:--hl-v}
+}}
+@keyframes hl-pan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+/* 圓點與按鈕 */
+.hl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.6rem}
+.hl-dots{--hl-a:0;--hl-n:1;position:relative;display:flex;gap:.6rem;height:.5rem;margin:0 auto 0 0;width:9.35rem}
+.hl-dots i{width:.5rem;height:.5rem;border-radius:1rem;background:#3a434c;transform:translateX(calc(clamp(0,var(--hl-k) - var(--hl-a) - var(--hl-n) + 1,1)*1.25rem));transition:transform .45s var(--ease)}
+.hl-dots b{position:absolute;left:0;top:0;z-index:1;height:.5rem;width:calc(1.75rem + (var(--hl-n) - 1)*1.1rem);border-radius:1rem;background:var(--fg);transform:translateX(calc(var(--hl-a)*1.1rem));transition:transform .45s var(--ease)}
+.hl-ctl button{display:grid;place-items:center;width:3rem;height:3rem;border:0;border-radius:50%;background:#1c2228;color:var(--fg);transition:background-color .2s,opacity .2s,transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.hl-ctl button:hover{background:#2a323a}.hl-ctl button:active{transform:scale(.94)}
+.hl-ctl button::before{content:"";width:.62rem;height:.62rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.12rem) rotate(45deg)}
+.hl-ctl .hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
+.hl-ctl button[aria-disabled=true]{opacity:.36;cursor:default;background:#1c2228}
+.nojs .hl-ctl{display:none}
+@media (hover:hover){.hl-card:hover::before{background:rgba(235,242,250,.24)}}
+@media (min-width:60rem){
+ .highlights{--hl-w:26.25rem;--hl-h:clamp(34rem,66vh,38rem);--hl-gap:1.25rem}
+ .hl-row>li{scroll-snap-stop:normal}
+ .hl-txt{padding:1.9rem 1.9rem 0}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
+ .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:2rem}.hl-dots{margin:0 1rem 0 0}
+}
+/* 手機橫放：卡片窄一點，圖就矮一點，不會蓋到字 */
+@media (max-height:30rem) and (orientation:landscape){.highlights{--hl-w:17.25rem}}
