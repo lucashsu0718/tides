@@ -1,5 +1,6 @@
 /* 首頁的滑動敘事。這個檔是共用工具：捲動進度、字幕、WebGL；每個場景各一個檔案。
-   一個場景是一段很高的 <section class="scene">，裡面的 .pin 會黏在畫面上，捲動進度 p 從 0 走到 1。 */
+   一個場景是一段很高的 <section class="scene">，裡面的 .pin 會黏在畫面上，捲動進度 p 從 0 走到 1。
+   沒有 .pin 的段落也可以用：p 是它從畫面下緣進來（0）到上緣離開（1）。 */
 const Tides = (() => {
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -15,7 +16,7 @@ const Tides = (() => {
     raf = 0; const dt = Math.min(.05, (t - last) / 1000); last = t; let busy = false; const H = innerHeight;
     for (const s of list) if (s.near && !document.hidden) {
       const r = s.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) continue;
-      const goal = clamp(-r.top / Math.max(1, r.height - (s.pin ? s.pin.offsetHeight : H))), live = s.o.live && !still.matches;
+      const goal = clamp(s.pin ? -r.top / Math.max(1, r.height - s.pin.offsetHeight) : (H - r.top) / (H + r.height)), live = s.o.live && !still.matches;
       const p = s.p === null || still.matches ? goal : goal + (s.p - goal) * Math.exp(-dt * 11), at = Math.abs(p - goal) < 3e-4 ? goal : p;
       if (at !== s.p || live || s.dirty) { s.p = at; s.dirty = false; s.o.frame(at, still.matches ? 8 : t / 1000, dt) }
       if (live || at !== goal) busy = true;

@@ -1,8 +1,9 @@
 /* 開場：畫面由 10-hero.js 的著色器畫，這裡只排字 */
 .hero{--bg:#000;background:#000}
 .hero .copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(1rem,3.5vh,2.2rem)) var(--gut) calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));will-change:opacity}
-.hero .eyebrow{color:#aebccb;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem;text-shadow:0 1px 12px rgba(0,0,0,.6)}
-.hero .base{margin-top:auto}
+.hero .eyebrow{color:#dbe5ee;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero .base{position:relative;margin-top:auto}
+.hero .base::before{content:"";position:absolute;z-index:-1;inset:-2.6rem -3.5rem -1.5rem;background:radial-gradient(closest-side,rgba(2,9,17,.78),rgba(2,9,17,.5) 55%,rgba(2,9,17,0))}      /* 倒影很亮，字的後面先壓暗 */
 .hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
 .hero .btn{background:#fff;color:#05080b}
@@ -14,6 +15,6 @@
 /* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
 .hero .still{position:absolute;inset:0;background:radial-gradient(60vmax 60vmax at 62% 22%,#22364c 0,#0b1522 38%,#03070c 70%) top/100% 56% no-repeat,linear-gradient(#0c1a28,#010306) bottom/100% 44% no-repeat}
 .hero .still i{position:absolute;left:62%;top:22%;width:min(46vw,15rem);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:url(moon.webp) center/cover,#dfe6ee;box-shadow:0 0 5rem 1rem rgba(160,200,255,.22)}
-.hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;padding-top:.08em;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .beat{display:none}
 @media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
