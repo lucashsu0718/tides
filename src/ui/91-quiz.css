@@ -138,6 +138,7 @@
 #clr p+button{background:var(--bad);box-shadow:none;color:var(--card)}      /* 確定清除：收不回來，用紅色 */
 
 @media (min-width:30rem){.ex .tw table{font-size:.9375rem}}
+@media (max-width:23.4rem){.ex .tw{padding-inline:.85rem}.ex .tw table{font-size:.84rem}.ex .tw :is(th,td){padding-inline:.25rem}}      /* 360 寬的手機：四欄的表剛好放得下，不用左右捲 */
 @media (prefers-reduced-motion:reduce){.js .done .why,.js .done .rev{animation:none}.ex button{transition:none!important;transform:none!important}}
 .nojs :is(.act,.score){display:none}
 .nojs .ex .ops>li:has(.tag:not(:empty)){box-shadow:inset 0 0 0 2px var(--ok)}

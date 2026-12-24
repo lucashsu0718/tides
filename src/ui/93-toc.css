@@ -12,6 +12,8 @@
 }
 @starting-style{.toc:not([hidden]){transform:var(--toc-away)}.toc:not([hidden])+.shade{opacity:0}}
 
+#btnToc{min-height:2.75rem}      /* 手指點得準的大小 */
+
 /* ---------- 最上面：標題、關閉、搜尋。清單在下面捲，這一塊不動 ---------- */
 .toc-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.5rem;height:4rem;background:var(--card)}
 .toc-top .brand{font-size:1.5rem;padding:.65rem 0}
