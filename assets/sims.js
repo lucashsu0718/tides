@@ -11,7 +11,8 @@ const G={
  A:(x1,y1,x2,y2,c,w=1.8,d,s=8)=>{const a=Math.atan2(y2-y1,x2-x1);return G.L(x1,y1,x2-s*.7*Math.cos(a),y2-s*.7*Math.sin(a),c,w,d)+G.H(x2,y2,a,c,s)},
  C:(x,y,r,f='none',s,w=1.5,d,o)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${f}"${s?` stroke="${s}" stroke-width="${w}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
  P:(p,c,w=1.8,d,f='none',o,cl)=>`<path d="M${p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}${cl?'Z':''}" fill="${f}"${c?` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${d?'butt':'round'}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
- PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.6)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P(p,c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
+ /* 折線加箭頭。線停在箭頭裡面，粗線的圓頭才不會從箭尖凸出來 */
+ PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.75)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P([...p.slice(0,i+1),[e[0]-s*.7*Math.cos(a),e[1]-s*.7*Math.sin(a)]],c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
  arc:(x,y,r,a,b,k=40)=>Array.from({length:k+1},(_,i)=>{const t=a+(b-a)*i/k;return[x+r*Co(t),y-r*S(t)]}),
  sun:(x,y,r=13)=>{let s=G.C(x,y,r,'#f7b22a');for(let i=0;i<12;i++)s+=G.L(x+(r+3)*Co(i*30),y+(r+3)*S(i*30),x+(r+6.5)*Co(i*30),y+(r+6.5)*S(i*30),'#f7b22a',2);return s},
  star:(x,y,r=7,c='#ffd95a')=>{let p='';for(let i=0;i<10;i++){const q=i%2?r*.45:r;p+=`${f1(x+q*Co(i*36-90))},${f1(y+q*S(i*36-90))} `}return`<polygon points="${p}" fill="${c}"/>`},
@@ -132,7 +133,7 @@ SIM.twcurrent = function (el, o) {
     if (m === 'summer') s += lb(122.95, 23.1, '黑潮', wm) + lb(118.35, 22.95, '南海海流', wm);
     if (m === 'winter') s += lb(122.65, 23.1, '黑潮', wm) + lb(120.75, 26.0, '中國沿岸流', cd, 'start') + lb(118.95, 21.55, '黑潮支流', wm);
     if (tide()) { const nz = Math.abs(f) < .25 ? '轉流，水幾乎不動' : (m === 'flood') === f > 0 ? '漲潮：往中部流進來' : '退潮：往兩端流出去'; s += lb(122.55, 23.6, nz.split('：')[0].split('，')[0], 'sea') + lb(122.55, 23.32, nz.split(/[：，]/)[1], 'sea') }
-    else { const a = m === 'summer'; s += a ? G.A(26, 92, 74, 44, V('eq'), 3.4, '7 4', 12) : G.A(74, 44, 26, 92, V('eq'), 3.4, '7 4', 12); s += G.T(56, 112, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'middle', 1, V('land')) }
+    else { const a = m === 'summer'; s += a ? G.A(20, 88, 62, 46, V('eq'), 3.4, '7 4', 12) : G.A(62, 46, 20, 88, V('eq'), 3.4, '7 4', 12); s += G.T(8, 24, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'start', 1, V('land')) }
     /* 漂流瓶 */
     const p0 = PT[from].slice(1), z = trk ? trk[trk.length - 1] : p0; if (trk) s += G.P(trk.map(q => [X(q[0]), Y(q[1])]), V('ink'), 1.6, '3 3');
     s += G.C(X(p0[0]), Y(p0[1]), 3.4, V('paper'), V('ink'), 1.6) + G.C(X(z[0]), Y(z[1]), 6, V('sun'), V('ink'), 1.8) + '</g>';
@@ -141,7 +142,7 @@ SIM.twcurrent = function (el, o) {
       const zz = a => { const mid = MID(); return [c[0] + (a[0] - mid[0]) * 111.3 * Co(24) * q, c[1] - (a[1] - mid[1]) * 110.6 * q] }; if (trk) s += G.P(trk.map(zz), V('ink'), 1.6, '3 3'); const e = zz(z), g = zz(p0); s += G.C(g[0], g[1], 3, V('paper'), V('ink'), 1.4) + G.C(e[0], e[1], 5.4, V('sun'), V('ink'), 1.6) + '</g>' + G.L(31, 86, 31 + 10 * q, 86, V('ink'), 1.6) + G.T(52, 81, '10 公里', V('ink'), 11.5) + G.T(52, 114, '瓶子放大圖', V('ink'), 12, 'middle', 0, V('land')) }
     st.innerHTML = svgWrap(W, Math.floor(H), s, `臺灣附近${NAME[m]}的方向與漂流瓶位置`);
     const say = {summer: '<b>夏季</b>：東側黑潮往北，西側海峽也往北，四周<b>都往北流</b>。', winter: '<b>冬季</b>：東側黑潮照樣往北；西側有中國沿岸流<b>往南</b>，黑潮支流到澎湖附近就被擋下。', flood: '<b>漲潮</b>：水從海峽<b>南北兩端流進來</b>，在臺中外海會合。', ebb: '<b>退潮</b>：水從中部往<b>南北兩端流出去</b>。', slack: '<b>轉流</b>：漲潮和退潮交替，水幾乎不動。'}[!tide() ? m : Math.abs(factor()) < .25 ? 'slack' : (m === 'flood') === factor() > 0 ? 'flood' : 'ebb'];
-    const d = trk ? km(p0, z) : 0; rd.innerHTML = say + '<br>' + (!trk ? `按「播放」，看從${PT[from][0]}丟下的瓶子漂去哪裡。` : tide() ? `第 ${t.toFixed(1)} 小時，瓶子離出發點 ${d.toFixed(1)} 公里。${weak() ? '這裡離海峽較遠，潮流很弱，瓶子幾乎不動。' : t > PER * .95 ? '漲退潮一來一回，瓶子又<b>回到附近</b>。潮流不會一直帶著東西往前走。' : ''}` : `第 ${(t / 24).toFixed(1)} 天，瓶子漂了約 ${Math.round(d)} 公里，在出發點的${d < 5 ? '附近' : '<b>' + dirN(p0, z) + '方</b>'}。${stop}`);
+    const d = trk ? km(p0, z) : 0; rd.innerHTML = `<p>${say}</p><p>` + (!trk ? `按「播放」，看從${PT[from][0]}丟下的瓶子漂去哪裡。` : tide() ? `第 ${t.toFixed(1)} 小時，瓶子離出發點 ${d.toFixed(1)} 公里。${weak() ? '這裡離海峽較遠，潮流很弱，瓶子幾乎不動。' : t > PER * .95 ? '漲退潮一來一回，瓶子又<b>回到附近</b>。潮流不會一直帶著東西往前走。' : ''}` : `第 ${(t / 24).toFixed(1)} 天，瓶子漂了約 ${Math.round(d)} 公里，在出發點的${d < 5 ? '附近' : '<b>' + dirN(p0, z) + '方</b>'}。${stop}`) + '</p>';
   }
   let midC = null; const MID = () => { const key = m + from; if (midC && midC[0] === key) return midC[1]; let p = PT[from].slice(1), lo = [...p], hi = [...p]; for (let h = 0; h < PER; h += .1) { p = step(m, p[0], p[1], .1, Math.cos(2 * Math.PI * h / PER)); for (const i of [0, 1]) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]) } } midC = [key, [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]]; return midC[1] };
   const reset = () => { t = 0; trk = null; stop = ''; P = []; pb && pb.stop(); draw() }; let pb;
@@ -211,7 +212,7 @@ SIM.enso = function (el, o) {
     const w = lin(1.3, 1, .2), eta = l => .46 * w * (200 - l) / 160, dep = l => 90 + 120 * w * (200 - l) / 160, L0 = lin(137, 145, 190), edge = lin(175, 190, 225), Tw = lin(29.6, 29, 28.2), Te = lin(19.3, 21, 25.5), Pw = lin(1008, 1009, 1011), Pe = lin(1016, 1015, 1013);
     const g0 = l => 1 / (1 + Math.exp(-(edge - l) / 16)), T = l => Te + (Tw - Te) * (g0(l) - g0(280)) / (g0(120) - g0(280)), X = l => x0 + (l - 120) / 160 * (x1 - x0), Y = l => ys - tilt * eta(l), D = l => Y(l) + m * dep(l);
     const ls = Array.from({ length: 41 }, (_, i) => 120 + 4 * i), top = ls.map(l => [X(l), Y(l)]), th = ls.map(l => [X(l), D(l)]), id = 'en' + (++UID), poly = (p, f) => G.P(p, null, 0, null, f, null, 1), W = V('ink2'), PP = V('paper');
-    let s = `<defs><linearGradient id="${id}">${Array.from({ length: 11 }, (_, i) => `<stop offset="${i / 10}" stop-color="${V('warm')}" stop-opacity="${Math.max(.04, Math.min(.85, (T(120 + 16 * i) - 18.5) / 13)).toFixed(2)}"/>`).join('')}</linearGradient></defs>`;
+    let s = `<defs><linearGradient id="${id}">${Array.from({ length: 11 }, (_, i) => `<stop offset="${i / 10}" stop-color="${V('warmsea')}" stop-opacity="${Math.max(.04, Math.min(.85, (T(120 + 16 * i) - 18.5) / 13)).toFixed(2)}"/>`).join('')}</linearGradient></defs>`;
     s += poly([...top, [x1, yb], [x0, yb]], V('w3')) + poly([...top, ...th.slice().reverse()], V('w1')) + poly([...top, ...th.slice().reverse()], `url(#${id})`);
     s += G.P(top, V('sea'), 2.2) + G.P(th, V('ink'), 1.8, '6 4') + poly([[0, ys - 22], [26, ys - 22], [x0, Y(120)], [41, yb], [0, yb]], V('land')) + poly([[420, ys - 28], [396, ys - 28], [x1, Y(280)], [379, yb], [420, yb]], V('land'));
     const cx = X(L0), yl = ys - 27, n = v < .5 ? 3 : 2, a0 = cx + 36, seg = (x1 - 14 - a0) / n, ln = seg * .8 * Math.min(1, .45 + .42 * w);
@@ -316,7 +317,7 @@ SIM.ensoplace = function (el, o) {
     const d = D[p], i = ix(v), T = d.T[i], P = d.P[i], sea = R(p, '海面高度')[4].a, ys = 218 - (v ? 13 * sea[v === 1 ? 0 : 1] : 0), x0 = 92, x1 = 322, yb = 300, w = [1, .4, 1.35][i]; let s = '';
     s += G.T(8, 20, YN[v] + '的' + d.name, V('path'), 16.5, 'start', 1) + G.T(412, 20, d.sub, I2, 13, 'end');
     s += gauge(30, '海溫', [f1(T) + '°C'], T, d.T[0], 16, 31, V('warm')) + gauge(364, '氣壓', [String(P), '百帕'], P, d.P[0], 1006, 1018, V('eq'));
-    s += `<rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V('w1')}"/><rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V(T >= 24 ? 'warm' : 'cold')}" opacity="${(T >= 24 ? .25 + (T - 24) / 10 : .1 + (24 - T) / 14).toFixed(2)}"/>` + G.L(x0, ys, x1, ys, V('sea'), 2.4) + `<rect x="${x0}" y="34" width="${x1 - x0}" height="${yb - 34}" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>`;
+    s += `<rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V('w1')}"/><rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V(T >= 24 ? 'warmsea' : 'cold')}" opacity="${(T >= 24 ? .25 + (T - 24) / 10 : .1 + (24 - T) / 14).toFixed(2)}"/>` + G.L(x0, ys, x1, ys, V('sea'), 2.4) + `<rect x="${x0}" y="34" width="${x1 - x0}" height="${yb - 34}" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>`;
     if (v) s += G.L(x0, 218, x1, 218, I, 1.3, '4 4') + G.T(x1 - 6, v && ys < 218 ? 234 : 212, '平常的海面', I, 11.5, 'end', 0, ys < 218 ? null : PP);
     s += G.T(x0 + 14, yb - 10, '西', I, 15, 'middle', 1) + G.T(x1 - 14, yb - 10, '東', I, 15, 'middle', 1) + G.T(x0 + 8, 53, d.rows[0][1 + i], I, 15, 'start', 1);
     /* 晴雨 */
@@ -395,7 +396,7 @@ SIM.saltmix = function (el, o) {
     st.innerHTML = svgWrap(420, 300, s, `海水 ${x}％和河水 ${100 - x}％混合，鹽度 ${num(S0)}‰`);
     const g = gcd(x, 100 - x);
     rd.innerHTML = !x ? `<b>全部是河水，鹽度就是 ${lo}‰</b>。加一點海水看看。` : x === 100 ? `<b>全部是海水，鹽度就是 ${hi}‰</b>。加一點河水看看。`
-      : `<b>${hi}×${num(f)}＋${lo}×${num(1 - f)}＝${num(S0)}‰</b><br>海水：河水＝${x / g}：${(100 - x) / g}，剛好等於「離河水的差：離海水的差」＝${num(dl)}：${num(dr)}。愈靠近誰，誰就加得愈多。`;
+      : `<p><b>${hi}×${num(f)}＋${lo}×${num(1 - f)}＝${num(S0)}‰</b></p><p>海水：河水＝${x / g}：${(100 - x) / g}，剛好等於「離河水的差：離海水的差」＝${num(dl)}：${num(dr)}。愈靠近誰，誰就加得愈多。</p>`;
   }
   slider(ct, '海水占的重量', 0, 100, 5, x, v => v + '％', v => { x = v; draw() });
   const c = chips(ct, [['33 與 3', '33,3'], ['33 與 1', '33,1'], ['35 與 0', '35,0']], v => { [hi, lo] = v.split(',').map(Number); draw() }, '海水與河水的鹽度（‰）'); c.mark(hi + ',' + lo);
@@ -431,7 +432,7 @@ SIM.saltlat = function (el, o) {
     s += G.T(tx, Y2(q) + ty, q.toFixed(1), V('path'), 15, an, 1, V('paper'));
     st.innerHTML = svgWrap(420, 384, s, `${name(la)}的蒸發量、降水量與海面鹽度`);
     const why = d > 15 ? '淡水被帶走得比較多，把鹽度往上推' : d < -15 ? '淡水補進來得比較多，把鹽度往下拉' : '兩邊差不多打平';
-    rd.innerHTML = `<b>${name(la)}：海面鹽度約 ${q.toFixed(1)}‰</b>，${q > 35.15 ? '高於平均 35' : q < 34.85 ? '低於平均 35' : '接近平均 35'}。<br>每年蒸發 ${Math.round(e)} 公分、降水 ${Math.round(p)} 公分，蒸發${d === 0 ? '和降水一樣多' : `比降水${d > 0 ? '多' : '少'} ${Math.abs(d)} 公分`}，${why}。`;
+    rd.innerHTML = `<p><b>${name(la)}：海面鹽度約 ${q.toFixed(1)}‰</b>，<span class="nw">${q > 35.15 ? '高於' : q < 34.85 ? '低於' : '接近'}平均 35</span>。</p><p>每年蒸發 ${Math.round(e)} 公分、降水 ${Math.round(p)} 公分，蒸發${d === 0 ? '和降水一樣多' : `比降水${d > 0 ? '多' : '少'} ${Math.abs(d)} 公分`}，${why}。</p>`;
   }
   const s1 = slider(ct, '緯度', -60, 50, 1, la, name, v => { la = v; c.mark(null); draw() });
   const c = chips(ct, [['南緯 55°', -55], ['南緯 25°', -25], ['北緯 7°', 7], ['北緯 25°', 25], ['北緯 50°', 50]], v => { la = v; s1.set(v); draw() }); c.mark(la);
@@ -543,7 +544,7 @@ SIM.saltlat = function (el, o) {
       s += G.T(bx + bw / 2, 240, D > .05 ? '穩定' : D < -.05 ? '不穩定' : '沒有阻力', D < -.05 ? V('path') : V('ink'), 16, 'middle', 1) + G.T(bx + bw / 2, 259, D > .05 ? '不容易混合' : D < -.05 ? '上下翻動對流' : '一推就會混合', V('ink2'), 13);
       pic.innerHTML = svgWrap(420, 322, s, '溫鹽圖上的上層水與下層水，以及它們疊成的水柱');
       place();
-      const r1 = v => Math.round(v * 10) / 10, a = r1(rho(w[1].t, w[0].s) - r[0]), b = r1(r1(D) - a), sg = v => (Math.abs(v) < .05 ? '0' : (v > 0 ? '＋' : '−') + Math.abs(v).toFixed(1));
+      const r1 = v => Math.round(v * 10) / 10, a = r1(rho(w[1].t, w[0].s) - r[0]), b = r1(r1(D) - a), sg = v => (Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1));
       rd.innerHTML = `<p><b>${D > .05 ? `穩定，下層重 ${D.toFixed(1)} kg/m³` : D < -.05 ? `不穩定，下層反而輕 ${(-D).toFixed(1)} kg/m³` : '上下一樣重'}</b>。其中溫度造成 ${sg(a)}，鹽度造成 ${sg(b)}。</p><p>${D > .05 ? '下層落在紅虛線的右下方，比上層重。差得愈多，愈不容易上下混合。' : D < -.05 ? '下層落在紅虛線的左上方，比上層輕。上層會沉下去，和下層混在一起。' : '下層剛好落在紅虛線上，和上層一樣重，風一吹就能混合。'}</p>`;
     }
     const pre = chips(ct, [['A', [20, 30, 10, 30]], ['B', [10, 30, 20, 30]], ['C', [10, 30, 10, 30]], ['D', [10, 35, 10, 25]], ['E', [10, 25, 10, 35]]].map(([k, v]) => [k, v]), v => { [w[0].t, w[0].s, w[1].t, w[1].s] = v; sync(); draw() }, '108 學測');
@@ -593,7 +594,7 @@ SIM.tidespin = function (el, o) {
     if (hide) { rd.innerHTML = ''; return }
     const near = Co(a - m) > 0, why = { 滿潮: `你轉到${near ? '面對' : '背對'}月球的那個突起`, 乾潮: '你轉到兩個突起的中間，水最淺', 漲潮: '你正轉進突起，水位往上升', 退潮: '你正離開突起，水位往下降' }[now];
     const kind = amp > .89 ? ['大潮', '日、月的引潮力在同一條線上，互相加強'] : amp < .5 ? ['小潮', '日、月的方向互相垂直，互相抵銷'] : [Co(2 * m + 90) < 0 ? '大潮過後、往小潮走' : '小潮過後、往大潮走', '日、月的方向斜斜交叉'];
-    rd.innerHTML = `<b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。<br>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。`;
+    rd.innerHTML = `<p><b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。</p><p>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。</p>`;
   }
   const s1 = slider(ct, '當地時刻', 0, 24, .25, t, v => `${hName(v)} ${hhmm(v)}`, v => { t = v; draw() });
   const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; fix = false; E = (v - 1) * W; c.mark(null); draw() });

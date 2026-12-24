@@ -70,7 +70,7 @@ a.more:hover{text-decoration:none}a.more:hover::after{translate:.2em 0}
 /* ---------- 導覽列：半透明，黏在上面 ---------- */
 .bar{position:fixed;inset:0 0 auto;z-index:50;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top);transition:background-color .4s,border-color .4s}
 .bar-in{height:var(--bar-h);display:flex;align-items:center;gap:.35rem;width:min(100%,78rem);margin:auto;padding:0 max(.9rem,env(safe-area-inset-right)) 0 max(var(--gut),env(safe-area-inset-left))}
-.brand{font:700 1.28rem/1 var(--display);letter-spacing:-.035em;color:var(--fg);padding:.5rem .3rem .5rem 0}
+.brand{display:flex;align-items:center;min-height:2.75rem;font:700 1.28rem/1 var(--display);letter-spacing:-.035em;color:var(--fg);padding-right:.3rem}
 .brand:hover{text-decoration:none}
 .now-at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:var(--fg2);padding-left:.55rem}
 .bar button{background:none;border:0;font-size:.82rem;color:var(--fg);opacity:.86;padding:.65rem .6rem;border-radius:.6rem}
