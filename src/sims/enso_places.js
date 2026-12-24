@@ -60,7 +60,7 @@ SIM.ensoplace = function (el, o) {
     const d = D[p], i = ix(v), T = d.T[i], P = d.P[i], sea = R(p, '海面高度')[4].a, ys = 218 - (v ? 13 * sea[v === 1 ? 0 : 1] : 0), x0 = 92, x1 = 322, yb = 300, w = [1, .4, 1.35][i]; let s = '';
     s += G.T(8, 20, YN[v] + '的' + d.name, V('path'), 16.5, 'start', 1) + G.T(412, 20, d.sub, I2, 13, 'end');
     s += gauge(30, '海溫', [f1(T) + '°C'], T, d.T[0], 16, 31, V('warm')) + gauge(364, '氣壓', [String(P), '百帕'], P, d.P[0], 1006, 1018, V('eq'));
-    s += `<rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V('w1')}"/><rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V(T >= 24 ? 'warm' : 'cold')}" opacity="${(T >= 24 ? .25 + (T - 24) / 10 : .1 + (24 - T) / 14).toFixed(2)}"/>` + G.L(x0, ys, x1, ys, V('sea'), 2.4) + `<rect x="${x0}" y="34" width="${x1 - x0}" height="${yb - 34}" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>`;
+    s += `<rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V('w1')}"/><rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V(T >= 24 ? 'warmsea' : 'cold')}" opacity="${(T >= 24 ? .25 + (T - 24) / 10 : .1 + (24 - T) / 14).toFixed(2)}"/>` + G.L(x0, ys, x1, ys, V('sea'), 2.4) + `<rect x="${x0}" y="34" width="${x1 - x0}" height="${yb - 34}" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>`;
     if (v) s += G.L(x0, 218, x1, 218, I, 1.3, '4 4') + G.T(x1 - 6, v && ys < 218 ? 234 : 212, '平常的海面', I, 11.5, 'end', 0, ys < 218 ? null : PP);
     s += G.T(x0 + 14, yb - 10, '西', I, 15, 'middle', 1) + G.T(x1 - 14, yb - 10, '東', I, 15, 'middle', 1) + G.T(x0 + 8, 53, d.rows[0][1 + i], I, 15, 'start', 1);
     /* 晴雨 */

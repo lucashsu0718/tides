@@ -29,7 +29,7 @@ def cell(v, x0, x1, ya, ys, m=1., tilt=40, bottom=190, up=True, lab=True, cl=1.)
     """赤道剖面。x0–x1 海盆左右、ya 高空、ys 平均海面、m 每公尺幾個像素（深度）、tilt 每公尺海面高畫幾個像素"""
     X = lambda lon: x0 + (lon - 120) / 160 * (x1 - x0); Y = lambda lon: ys - tilt * eta(lon, v); D = lambda lon: Y(lon) + m * depth(lon, v); yb = ys + m * bottom
     lon = [120 + 4 * i for i in range(41)]; top = [(X(a), Y(a)) for a in lon]; th = [(X(a), D(a)) for a in lon]; g = uid('w')
-    st = ''.join(f'<stop offset="{i / 10}" stop-color="{WARM}" stop-opacity="{max(.04, min(.85, (sst(120 + 16 * i, v) - 18.5) / 13)):.2f}"/>' for i in range(11))
+    st = ''.join(f'<stop offset="{i / 10}" stop-color="{HOT}" stop-opacity="{max(.04, min(.85, (sst(120 + 16 * i, v) - 18.5) / 13)):.2f}"/>' for i in range(11))
     s = f'<defs><linearGradient id="{g}">{st}</linearGradient></defs>'
     s += area(top + [(x1, yb), (x0, yb)], W2) + area(th + [(x1, yb), (x0, yb)], W3) + area(top + th[::-1], W1) + area(top + th[::-1], f'url(#{g})')
     s += P(top, SEA, 2) + P(th, INK, 1.8, d='6 4')
@@ -74,7 +74,7 @@ F['en_flux'] = (f_flux, '箭頭朝上：海洋把熱交給大氣。五個橘框�
 def f_typhoon():
     ys, yb = 150, 268; th = lambda x: 205 - 46 * math.exp(-((x - 175) / 42) ** 2) - (8 if x > 215 else 8 * max(0, (x - 175) / 40))
     xs = [i * 6 for i in range(71)]; s = area([(0, ys), (420, ys), (420, yb), (0, yb)], W3) + area([(0, ys), (420, ys)] + [(x, th(x)) for x in xs[::-1]], W1)
-    s += area([(0, ys), (150, ys)] + [(x, th(x)) for x in xs[:26][::-1]], WARM, .5) + P([(x, th(x)) for x in xs], INK, 1.8, d='6 4') + L(0, ys, 420, ys, SEA, 2)
+    s += area([(0, ys), (150, ys)] + [(x, th(x)) for x in xs[:26][::-1]], WARM, .45) + P([(x, th(x)) for x in xs], INK, 1.8, d='6 4') + L(0, ys, 420, ys, SEA, 2)
     s += area([(200, ys), (420, ys)] + [(x, th(x)) for x in xs[::-1] if x >= 200], COLD, .45)
     for sd in (-1, 1):                               # 眼牆兩側的雲
         for a, b, r in ((24, 60, 20), (22, 90, 18), (44, 52, 20), (66, 50, 17), (48, 74, 17), (90, 48, 14)): s += C(175 + sd * a, ys - b * .9 - 14, r, PAPER, INK2, 2.2)

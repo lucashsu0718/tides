@@ -51,6 +51,21 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 :where(.text) figure svg{display:block;width:100%;height:auto;margin:0 auto}
 .text>figure:not(.sim) svg{max-width:37rem}
 :where(.text) svg:is([data-f=te_section],[data-f=wv_108q]){overflow:visible}      /* 這兩張圖各有一個字比畫布寬 2 單位，別切掉 */
+/* 圖裡有顏色的字：線和色塊用鮮明的原色；字小，要往墨色靠一點才看得清楚（日間變深、夜間變亮），看起來還是和它說明的線同一色。
+   圖（src/figs）和模擬器（src/sims）的字都在這裡處理，它們只管填原色。 */
+.text text[fill="var(--warm)"]{fill:color-mix(in srgb,var(--warm) 72%,var(--ink))}
+.text text[fill="var(--cold)"]{fill:color-mix(in srgb,var(--cold) 72%,var(--ink))}
+.text text[fill="var(--path)"]{fill:color-mix(in srgb,var(--path) 66%,var(--ink))}
+.text text[fill="var(--axis)"]{fill:color-mix(in srgb,var(--axis) 72%,var(--ink))}
+.text text[fill="var(--sea)"]{fill:color-mix(in srgb,var(--sea) 80%,var(--ink))}
+.text text[fill="var(--eq)"]{fill:color-mix(in srgb,var(--eq) 80%,var(--ink))}
+.text text[fill="var(--blue)"]{fill:color-mix(in srgb,var(--blue) 80%,var(--ink))}
+.text text[fill="var(--ground)"]{fill:color-mix(in srgb,var(--ground) 80%,var(--ink))}
+.text text[fill="var(--warm)"][stroke="var(--w2)"]{fill:color-mix(in srgb,var(--warm) 60%,var(--ink))}      /* 中等深的水比較暗，橘色的字要再深一點 */
+/* 夜間的沙、陸地、暖水再暗一點：上面的字才看得清楚，也不會比海搶眼。只在螢幕上，列印一律用日間的顏色 */
+.text{--warmsea:var(--warm)}
+@media screen{:root[data-theme=dark] .text{--sand:#4b422d;--land:#384529;--warmsea:#b4502a}}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]) .text{--sand:#4b422d;--land:#384529;--warmsea:#b4502a}}
 :where(.text) figcaption{font-size:.9rem;line-height:1.65;color:var(--fg2);text-wrap:pretty}
 .text>figure:not(.sim) figcaption{margin:1rem .9rem 0}
 :where(.text) figcaption>b:first-child,.tcap>b:first-child{display:inline-block;font-weight:600;color:var(--fg);margin-right:.7em}

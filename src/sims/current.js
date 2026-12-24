@@ -81,7 +81,7 @@ SIM.twcurrent = function (el, o) {
     if (m === 'summer') s += lb(122.95, 23.1, '黑潮', wm) + lb(118.35, 22.95, '南海海流', wm);
     if (m === 'winter') s += lb(122.65, 23.1, '黑潮', wm) + lb(120.75, 26.0, '中國沿岸流', cd, 'start') + lb(118.95, 21.55, '黑潮支流', wm);
     if (tide()) { const nz = Math.abs(f) < .25 ? '轉流，水幾乎不動' : (m === 'flood') === f > 0 ? '漲潮：往中部流進來' : '退潮：往兩端流出去'; s += lb(122.55, 23.6, nz.split('：')[0].split('，')[0], 'sea') + lb(122.55, 23.32, nz.split(/[：，]/)[1], 'sea') }
-    else { const a = m === 'summer'; s += a ? G.A(26, 92, 74, 44, V('eq'), 3.4, '7 4', 12) : G.A(74, 44, 26, 92, V('eq'), 3.4, '7 4', 12); s += G.T(56, 112, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'middle', 1, V('land')) }
+    else { const a = m === 'summer'; s += a ? G.A(20, 88, 62, 46, V('eq'), 3.4, '7 4', 12) : G.A(62, 46, 20, 88, V('eq'), 3.4, '7 4', 12); s += G.T(8, 24, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'start', 1, V('land')) }
     /* 漂流瓶 */
     const p0 = PT[from].slice(1), z = trk ? trk[trk.length - 1] : p0; if (trk) s += G.P(trk.map(q => [X(q[0]), Y(q[1])]), V('ink'), 1.6, '3 3');
     s += G.C(X(p0[0]), Y(p0[1]), 3.4, V('paper'), V('ink'), 1.6) + G.C(X(z[0]), Y(z[1]), 6, V('sun'), V('ink'), 1.8) + '</g>';
