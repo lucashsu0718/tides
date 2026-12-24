@@ -1,0 +1,26 @@
+/* 到學測那天的潮汐，和最下面的說明、另一章的入口 */
+.until .wrap>header{margin-bottom:clamp(1.5rem,4vw,2.5rem)}
+.tides{margin:0 calc(var(--gut)*-1) 1.4rem}
+.tides ol{list-style:none;margin:0;padding:0;position:relative;height:4.6rem}
+.tides li{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;white-space:nowrap;color:var(--fg)}
+.tides li b{display:block;font-weight:500;color:var(--fg3);font-variant-numeric:tabular-nums}
+.tides .ph{--k:0;display:block;width:1.5rem;height:1.5rem;margin:0 auto .35rem;border-radius:50%;background:#e9eef4}
+.tides .ph.k0{background:#1a2026;box-shadow:inset 0 0 0 1.5px #55616d}
+.tides .ph.k1{background:linear-gradient(90deg,#1a2026 50%,#e9eef4 0);box-shadow:inset 0 0 0 1.5px #55616d}
+.tides .ph.k3{background:linear-gradient(90deg,#e9eef4 50%,#1a2026 0);box-shadow:inset 0 0 0 1.5px #55616d}
+.tides svg{display:block;width:100%;height:clamp(9rem,26vw,15rem);overflow:visible}
+.tides .sea{fill:url(#tg)}.tides .ln{fill:none;stroke:#bfe4ff;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.tides .hot{fill:none;stroke:var(--hot);stroke-width:2.6;vector-effect:non-scaling-stroke}
+.tides p{display:flex;justify-content:space-between;margin:.5rem var(--gut) 0;font-size:.8rem;color:var(--fg3);font-variant-numeric:tabular-nums}
+.tides .xm{color:var(--hot);font-weight:600}
+.until .cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:2.2rem 0 0}
+.until .lead{max-width:34rem}
+.foot{padding:clamp(3rem,7vw,5rem) 0 calc(3rem + env(safe-area-inset-bottom));background:var(--bg2)}
+.foot .note{max-width:46rem;margin:1rem 0 0}
+/* 另一章：夜空裡的月亮 */
+.sib{position:relative;display:flex;align-items:flex-end;min-height:clamp(12rem,34vw,17rem);margin:0 0 2.4rem;padding:1.6rem;border-radius:var(--r);overflow:hidden;color:var(--fg);background:radial-gradient(90% 120% at 82% 8%,#1b2632,#05080b 62%)}
+.sib::before{content:"";position:absolute;right:max(-2.5rem,-6vw);top:-2.2rem;width:clamp(11rem,38vw,19rem);aspect-ratio:1;border-radius:50%;background:url(moon.webp) center/cover;-webkit-mask:linear-gradient(105deg,#0000 22%,#000 78%);mask:linear-gradient(105deg,#0000 22%,#000 78%);transition:transform .6s var(--ease)}
+.sib:hover{text-decoration:none}.sib:hover::before{transform:scale(1.03)}
+.sib span{position:relative;display:flex;flex-direction:column;gap:.25rem}
+.sib small{font-size:.86rem;font-weight:600;color:var(--fg2)}
+.sib i{font-style:normal;font-size:.95rem;color:var(--fg2)}
