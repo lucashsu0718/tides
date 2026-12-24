@@ -24,8 +24,8 @@ def f_map():
         (x, y), (u, w) = g(a, d), g(c, b); return f'<rect x="{n(x)}" y="{n(y)}" width="{n(u - x)}" height="{n(w - y)}" rx="8" fill="{col}" fill-opacity=".32" stroke="{col}" stroke-width="2"/>'
     s += zone(98, -14, 152, 8, WARM) + zone(178, -8, 212, 8, EQ) + zone(243, -14, 281, 7, COLD)
     X = lambda lon: g(lon, 0)[0]; Y = lambda lat: g(0, lat)[1]
-    s += T(X(128), Y(12.5), '西太平洋', INK, 15, 'middle', True, PAPER) + T(X(195), Y(12.5), '中太平洋', INK, 15, 'middle', True, PAPER) + T(X(258), Y(12.5), '東太平洋', INK, 15, 'middle', True, PAPER)
-    s += T(X(120), Y(-1.5), '印尼', INK, 13, 'middle', False, PAPER) + T(X(259), Y(1), '厄瓜多外海', INK, 13, 'middle', False, PAPER) + T(X(260), Y(-9), '祕魯外海', INK, 13, 'middle', False, PAPER) + T(X(134), Y(-27), '澳洲', INK, 13, 'middle')
+    s += T(X(128), Y(12.5), '西太平洋', INK, 15, 'middle', True, PAPER) + T(X(195), Y(12.5), '中太平洋', INK, 15, 'middle', True, PAPER) + T(X(262), Y(12.5), '東太平洋', INK, 15, 'middle', True, PAPER)
+    s += T(X(120), Y(-1.5), '印尼', INK, 13, 'middle', False, PAPER) + T(X(262), Y(1), '厄瓜多外海', INK, 13, 'middle', False, PAPER) + T(X(262), Y(-9), '祕魯外海', INK, 13, 'middle', False, PAPER) + T(X(134), Y(-27), '澳洲', INK, 13, 'middle')
     d, t, w = g(130.9, -12.4), g(210.4, -17.6), g(121, 23.7)
     s += C(*d, 5.5, PATH, PAPER, 2) + T(d[0] + 9, d[1] + 14, '達爾文', INK, 13.5, 'start', True, PAPER) + C(*t, 5.5, PATH, PAPER, 2) + T(t[0] + 9, t[1] + 5, '大溪地', INK, 13.5, 'start', True, PAPER) + C(*w, 5.5, PATH, PAPER, 2) + T(w[0] + 9, w[1] + 5, '臺灣', INK, 15, 'start', True, PAPER)
     s += L(X(180), Y(40), X(180), Y(20), INK2, 1.2, '2 4') + T(X(182), Y(33), '換日線 180°', INK2, 12, 'start', False, PAPER)

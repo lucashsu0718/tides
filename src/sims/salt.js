@@ -27,7 +27,7 @@ SIM.saltmix = function (el, o) {
     st.innerHTML = svgWrap(420, 300, s, `海水 ${x}％和河水 ${100 - x}％混合，鹽度 ${num(S0)}‰`);
     const g = gcd(x, 100 - x);
     rd.innerHTML = !x ? `<b>全部是河水，鹽度就是 ${lo}‰</b>。加一點海水看看。` : x === 100 ? `<b>全部是海水，鹽度就是 ${hi}‰</b>。加一點河水看看。`
-      : `<b>${hi}×${num(f)}＋${lo}×${num(1 - f)}＝${num(S0)}‰</b><br>海水：河水＝${x / g}：${(100 - x) / g}，剛好等於「離河水的差：離海水的差」＝${num(dl)}：${num(dr)}。愈靠近誰，誰就加得愈多。`;
+      : `<p><b>${hi}×${num(f)}＋${lo}×${num(1 - f)}＝${num(S0)}‰</b></p><p>海水：河水＝${x / g}：${(100 - x) / g}，剛好等於「離河水的差：離海水的差」＝${num(dl)}：${num(dr)}。愈靠近誰，誰就加得愈多。</p>`;
   }
   slider(ct, '海水占的重量', 0, 100, 5, x, v => v + '％', v => { x = v; draw() });
   const c = chips(ct, [['33 與 3', '33,3'], ['33 與 1', '33,1'], ['35 與 0', '35,0']], v => { [hi, lo] = v.split(',').map(Number); draw() }, '海水與河水的鹽度（‰）'); c.mark(hi + ',' + lo);
@@ -63,7 +63,7 @@ SIM.saltlat = function (el, o) {
     s += G.T(tx, Y2(q) + ty, q.toFixed(1), V('path'), 15, an, 1, V('paper'));
     st.innerHTML = svgWrap(420, 384, s, `${name(la)}的蒸發量、降水量與海面鹽度`);
     const why = d > 15 ? '淡水被帶走得比較多，把鹽度往上推' : d < -15 ? '淡水補進來得比較多，把鹽度往下拉' : '兩邊差不多打平';
-    rd.innerHTML = `<b>${name(la)}：海面鹽度約 ${q.toFixed(1)}‰</b>，${q > 35.15 ? '高於平均 35' : q < 34.85 ? '低於平均 35' : '接近平均 35'}。<br>每年蒸發 ${Math.round(e)} 公分、降水 ${Math.round(p)} 公分，蒸發${d === 0 ? '和降水一樣多' : `比降水${d > 0 ? '多' : '少'} ${Math.abs(d)} 公分`}，${why}。`;
+    rd.innerHTML = `<p><b>${name(la)}：海面鹽度約 ${q.toFixed(1)}‰</b>，<span class="nw">${q > 35.15 ? '高於' : q < 34.85 ? '低於' : '接近'}平均 35</span>。</p><p>每年蒸發 ${Math.round(e)} 公分、降水 ${Math.round(p)} 公分，蒸發${d === 0 ? '和降水一樣多' : `比降水${d > 0 ? '多' : '少'} ${Math.abs(d)} 公分`}，${why}。</p>`;
   }
   const s1 = slider(ct, '緯度', -60, 50, 1, la, name, v => { la = v; c.mark(null); draw() });
   const c = chips(ct, [['南緯 55°', -55], ['南緯 25°', -25], ['北緯 7°', 7], ['北緯 25°', 25], ['北緯 50°', 50]], v => { la = v; s1.set(v); draw() }); c.mark(la);

@@ -7,21 +7,21 @@
  --quiz-due:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' stroke-width='2'/%3E%3Cpath d='M7.4 12.5l3.2 3.2L16.7 9.2' stroke-width='2.4'/%3E%3C/svg%3E");
  --quiz-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h24v24H0z'/%3E%3Cpath d='M8.4 8.4l7.2 7.2m0-7.2l-7.2 7.2' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' mask='url(%23m)'/%3E%3C/svg%3E")}
 
-/* 內文的段落寬度、行高、粗體的顏色不帶進題目和模擬器 */
-.ex p,.sim p{max-width:none}.ex .rev p,.sim .readout p,.sim .quiz p{font:inherit;color:inherit}
+/* 內文的段落寬度、行高、粗體的顏色不帶進題目和模擬器。最後一行不要只剩一個字；題幹例外，它的最後一行通常有出處 */
+.ex p,.sim p{max-width:none}.ex p:not(.stem),.sim p{text-wrap:pretty}.ex .rev p,.sim .readout p,.sim .quiz p{font:inherit;color:inherit}
 .ex :is(b,strong),.sim :is(b,strong){display:inline;color:inherit;background:none;font-weight:600}
 
 /* ---------- 練習區：整條淺灰底，和上面的內文分開；底色往左右畫滿，不動欄寬 ---------- */
 .ex{max-width:46rem;margin:clamp(4.5rem,10vw,7rem) auto 0;padding:clamp(3.8rem,9vw,6.5rem) 0;font:400 1.0625rem/1.7 var(--sans);border-image:conic-gradient(var(--bg2) 0 0) fill 0//0 100vw}
 .text .ex>h2{display:block;margin:0;padding:0;border:0;font-size:clamp(2.4rem,1.6rem + 3.4vw,3.8rem);line-height:1.1;letter-spacing:-.016em}
-.ex>.exs{margin:1rem 0 0;font:500 1.0625rem/1.65 var(--sans);color:var(--fg2);max-width:32rem;text-wrap:pretty}
+.ex>.exs{margin:1rem 0 0;font:500 1.0625rem/1.65 var(--sans);color:var(--fg2);max-width:32rem}
 
 /* ---------- 題幹 ---------- */
 .ex .q{margin:0;padding:clamp(2.8rem,7vw,3.8rem) 0 0}
 .ex .q+.q{margin-top:clamp(2.8rem,7vw,3.8rem);border-top:1px solid var(--line)}
 .ex .stem{margin:0 0 .7em;font:500 1.125rem/1.75 var(--sans);color:var(--fg)}
 .ex .stem .no{display:block;margin:0 0 .75rem;font:700 2.1rem/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.ex .stem strong{font-weight:700;text-decoration:underline 2px var(--tide);text-underline-offset:.3em}      /* 「錯誤」「不是」這些字，看漏就全錯 */
+.ex .stem strong{font-weight:700;text-decoration:underline 2px var(--tide);text-underline-offset:.3em;white-space:nowrap}      /* 「錯誤」「不是」這些字，看漏就全錯，也不要拆成兩行 */
 .ex .q[data-y=multi] .no::after,.ex .q[data-y=open] .no::after{content:"多選";display:inline-block;margin-left:.75em;vertical-align:.42em;border-radius:99rem;background:var(--tide-s);color:var(--tide);font:600 .8125rem/1 var(--sans);letter-spacing:0;padding:.42em .8em .44em}
 .ex .q[data-y=open] .no::after{content:"問答"}
 /* 答案的括號：還沒作答時收起來，批改後在題號的右邊寫出答案 */

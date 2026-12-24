@@ -40,6 +40,7 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 .text>h2{font-size:clamp(1.5rem,7.9vw,1.95rem);line-height:1.24;margin:clamp(4.6rem,13vw,7.5rem) 0 1.25rem}
 .text>h2>b{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-bottom:.95rem;border-radius:50%;background:var(--tide-s);color:var(--tide);font-size:1.02rem;line-height:1;letter-spacing:0}
 .text>h2>span{display:block}
+.text>h2:not(:has(~h2>b),h2:has(>b)~h2)>b{display:none}      /* 整頁只有一個編號的標題時（檢核表），單獨一個「一」沒有意義 */
 .text>ul:not([class]){margin:0 0 1.5em;padding-left:1.2em;color:var(--read-ink)}
 .text>ul:not([class]) li{margin:.5em 0}
 .text li::marker{color:var(--fg3)}
