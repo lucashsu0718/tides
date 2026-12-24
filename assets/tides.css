@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- 字級。.d 是「標題的字」：中文用 Tides TC 的粗體，建置時只收這些字 ---------- */
 h1,h2,h3,h4,.d{font-family:var(--display);font-weight:700;letter-spacing:-.012em;word-break:keep-all;line-break:strict;text-wrap:balance;margin:0}
 .eyebrow{font:600 clamp(1.02rem,.9rem + .7vw,1.4rem)/1.3 var(--display);letter-spacing:0;color:var(--tide);margin:0 0 .7em}
-.h-xl{font-size:clamp(2.6rem,1.5rem + 5.6vw,5.6rem);line-height:1.08;letter-spacing:-.02em}
+.h-xl{font-size:min(12.2vw,clamp(2.6rem,1.5rem + 5.6vw,5.6rem));line-height:1.08;letter-spacing:-.02em}
 .h-l{font-size:clamp(2.1rem,1.4rem + 3.4vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
 .h-m{font-size:clamp(1.45rem,1.2rem + 1.2vw,2rem);line-height:1.22}
 .lead{font:600 clamp(1.12rem,1rem + .62vw,1.5rem)/1.5 var(--sans);color:var(--fg2);margin:1.1em 0 0;text-wrap:pretty}
@@ -760,6 +760,7 @@ body:not(.at-home) #barGo{display:none}
 @media (min-width:60rem){
  .try>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(3rem,7vw,6.5rem);align-items:start}
  .try-l{position:sticky;top:clamp(5.5rem,16vh,9rem)}
+ .try .h-xl{font-size:clamp(4rem,7.1vw,5.6rem)}                    /* 一行放得下「先試一題。」 */
  .try-g{margin-top:.6rem}.try-key{grid-column:2}
  .try-o,.nojs .try-g>ol>li{min-height:4.9rem;padding-left:1.35rem}.try-why>div{padding-left:4.55rem}.try-t{font-size:1.5rem}
 }

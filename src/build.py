@@ -34,7 +34,7 @@ def fig(name):
 def link(n, text=None): return f'<a href="#s{n}" data-go="{n}">{text or f"第 {n} 節"}</a>'
 
 def inl(s):
-    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', esc(s))
+    s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', esc(s)).replace(' ‰', '\u00a0‰')      # 單位不要自己掉到下一行
     s = re.sub(r'\{s(\w+)(?::(.+?))?\}', lambda m: link(m[1], m[2]), s)      # {s15} 或 {s15:自訂文字}
     return re.sub(r'\[\[(.+?)\|(\S+?)\]\]', r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
 

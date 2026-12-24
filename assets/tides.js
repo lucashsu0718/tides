@@ -39,8 +39,10 @@ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/160.;}`;
+  /* 直接從電腦打開檔案（file://）時，瀏覽器不讓 WebGL 讀圖片，就用沒有 WebGL 的定格畫面 */
+  const sealed = location.protocol === 'file:' || self.origin === 'null';
   function gl(canvas, frag, o = {}) {
-    const g = canvas.getContext('webgl', { alpha: !!o.alpha, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!g) return null;
+    const g = !sealed && canvas.getContext('webgl', { alpha: !!o.alpha, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!g) return null;
     let U = {}, dead = false, scale = 1, slow = 0, seen = 0; const tex = {}, held = {};
     const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS) && !g.isContextLost()) throw Error(g.getShaderInfoLog(x)); return x };
     function boot() {
@@ -719,6 +721,25 @@ void main(){
     const m = mix(.20, .30, e), l = .34 + .2 * e, h = s.v > 0 ? .095 : .58; put('warm', X(m), sea(s, m) + deep(s, m) * G.m * .42, on.line); put('line', X(mix(.34, .70, e)), sea(s, l) + deep(s, l) * G.m + 14, on.line, e); put('up', X(.70), G.yb + G.Y - (G.big ? 18 : 12), on.up * (G.fh < 98 ? 1 - ramp(Math.abs(s.v), .1, .4) : 1), 1); put('ghost', X(h), sea(n, h) + deep(n, h) * G.m + 14, on.ghost, 0);
   }
 
+  /* ---------- 沒有 WebGL：同一組數字改畫在定格的圖上，字幕講到哪一種年份，圖就是哪一種 ---------- */
+  const phase = p => ramp(p, .41, .52) - 2 * ramp(p, .705, .83) + ramp(p, .90, .97);
+  const TELL = { 1: '聖嬰年的赤道太平洋。東風減弱，暖水往東散開，低壓和雨雲移到中太平洋，西邊變乾，東邊變溼。湧升流減弱，斜溫層變平。', '-1': '反聖嬰年的赤道太平洋。東風更強，暖水更集中在西邊，西邊更溼，東邊更冷更乾。湧升流更強，斜溫層更陡。' };
+  const flat = (() => {
+    const fig = $('.enso-still svg'), one = n => fig.querySelector(`[data-e="${n}"]`), all = n => [...fig.querySelectorAll(`[data-e="${n}"]`)], n0 = year(0), f = x => x.toFixed(1); TELL[0] = fig.getAttribute('aria-label'); let was, y;
+    const X = u => 12 + 328 * u, top = u => 223 + 18 * u, base = (s, u) => top(u) + deep(s, u) * .585, span = (s, a, b, o = 0) => `${f(X(a))} ${f(base(s, a) + o)}L${f(X(b))} ${f(base(s, b) + o)}`, set = (e, o) => { for (const k in o) e.setAttribute(k, o[k]) };
+    const word = (k, t, x, y, ax = 'middle') => { const e = one(k), b = e.previousElementSibling; e.textContent = t; set(e, { x: f(x), y: f(y), 'text-anchor': ax }); if (b.matches('.enso-p')) { const w = t.length * 13 + 16; set(b, { x: f(x - w / 2), y: f(y - 15.7), width: w }) } };
+    return v => {
+      if (v === was) return; was = v; const s = year(v), w = s.wind, e = Math.max(0, v), go = 328 * (s.low - n0.low), k = v > .5 ? 1 : v < -.5 ? -1 : 0, S = SAY[k], left = X(s.low) + 50, m = mix(.20, .30, e);
+      fig.querySelectorAll('#enso-a stop,#enso-b stop').forEach(q => q.setAttribute('stop-color', heat(warmth(s, +q.getAttribute('offset')))));
+      set(one('warm-sea'), { d: `M-8 203L360 221L${span(s, 1.06, -.06, -6)}Z` }); set(one('layer'), { d: 'M' + span(s, .078, .912) }); set(one('ghost'), { opacity: f(clamp(Math.abs(v) * 3 - .4)) });
+      all('sky').forEach(q => set(q, { transform: `translate(${f(go)} ${f(go * .055)})` })); set(one('loop'), { opacity: f((.3 + .6 * w) / .9), d: `M${f(158.2 + go)} 34H298.3Q338.3 34 338.3 74V181M${f(244.4 + go * .4)} 28l7 6l-7 6M332.3 174l6 7l6-7` });
+      set(one('trade'), { d: [[185.9, 208, 37.3], [248, 211.4, 37.3], [310.1, 214.8, 37.3], [224.8, 184.4, 34.5], [282.3, 187.6, 34.5], [334, 190.4, 34.5], [235.8, 164.3, 32.3], [289.6, 167.2, 32.3], [338, 169.9, 32.3]].map(([x, y, l]) => { const q = 338 - (338 - x) * (338 - left) / 224.8; return `M${f(q)} ${f(y + (q - x) * .055)}l${f(-l * w)} ${f(-l * w * .055)}m5-4.4l-5 4.4l5.6 3.4` }).join('') });
+      set(one('rise'), { 'stroke-width': f(1 + 1.2 * w), d: [.73, .797, .864].map(u => { const x = X(u), a = 347, b = top(u) + .585 * mix(deep(s, u) + 48, deep(s, u) * .4 + 6, clamp((w - .2) / .8)); return `M${f(x + 7)} ${a}Q${f(x + 6)} ${f(mix(b, a, .37))} ${f(x)} ${f(b)}m-5 6l5-6l6 5` }).join('') });
+      word('low', S[4], 114.4 + go, 189.5 + go * .055); word('high', S[5], 338.3, 203.7); word('wind', S[3], 245.7 + go * .55, 147.8 + go * .03); word('warm', '暖水', X(m), top(m) + .585 * deep(s, m) * .42 + 4); word('line', S[6], 123.5, base(s, .34) + 19, 'start'); word('up', S[7], 241.6, 344, 'end');
+      if (k !== y) { y = k; one('year').textContent = ['反聖嬰年', '正常年', '聖嬰年'][k + 1]; fig.setAttribute('aria-label', TELL[k]) }
+    };
+  })();
+
   let was, drawn = 0, grown = 0, born = 0, soil = false;
   const cap = Tides.captions(el), me = Tides.scene(el, {
     live: true,
@@ -728,9 +749,9 @@ void main(){
     },
     rest() { if (g) light() },                        /* 一口氣跳過去的時候，燈也要記得開 */
     frame(p, t, dt) {
-      if (g) { light(); if (G.iw !== innerWidth || G.ih !== innerHeight) fit() } cap(p); if (!g) return;
+      if (g) { light(); if (G.iw !== innerWidth || G.ih !== innerHeight) fit() } cap(p); const v = phase(p); if (!g) return flat(v);
       const want = dark ? 1 : 0; lamp = lamp < 0 || still.matches || Math.abs(want - lamp) < .004 ? want : mix(lamp, want, 1 - Math.exp(-dt * 6));
-      const v = ramp(p, .41, .52) - 2 * ramp(p, .705, .83) + ramp(p, .90, .97), s = year(v), out = 1 - ramp(p, .895, .93), show = (a, b) => ramp(p, a, b) * out, moved = p !== was || stale, since = b => still.matches ? 1 : ramp(t - b, 0, .9);
+      const s = year(v), out = 1 - ramp(p, .895, .93), show = (a, b) => ramp(p, a, b) * out, moved = p !== was || stale, since = b => still.matches ? 1 : ramp(t - b, 0, .9);
       if (soil && !grown) grown = t; if (mist && !born) born = t;
       G.Y = G.drop * (1 - ramp(p, .06, .15)) - G.rise * ramp(p, .89, .94); G.vx = G.x0 + G.bw * (1.36 + .18 * p);
       const on = { cloud: born ? since(born) : 0, tabs: ramp(p, .105, .15), bar: show(.105, .15), wind: show(.11, .16), line: show(.15, .19), loop: show(.27, .31), low: show(.27, .31), high: show(.29, .33), up: show(.30, .34), read: show(.27, .32), gap: ramp(p, .595, .64) * (1 - ramp(p, .69, .72)), ghost: clamp(Math.abs(v) * 3 - .4) * out };

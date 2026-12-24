@@ -77,7 +77,7 @@ D. 選項 :: 說明
 node tests/check.js
 ```
 
-大約半分鐘，會真的打開瀏覽器：每一題都作答一次、每個模擬器都動一次、每個連結都走一次，也檢查四種螢幕寬度、日間和夜間的對比、離線、列印，以及關掉 JavaScript 的樣子。第一次用要先裝：`npm i -g playwright && npx playwright install chromium`。
+大約半分鐘，會真的打開瀏覽器：每一題都作答一次、每個模擬器都動一次、每個連結都走一次，也檢查四種螢幕寬度、日間和夜間的對比、離線、列印，以及關掉 JavaScript、從電腦直接打開檔案的樣子。第一次用要先裝：`npm i -g playwright && npx playwright install chromium`。
 
 ## 來源與授權
 

@@ -44,6 +44,7 @@
 @media (min-width:60rem){
  .try>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(3rem,7vw,6.5rem);align-items:start}
  .try-l{position:sticky;top:clamp(5.5rem,16vh,9rem)}
+ .try .h-xl{font-size:clamp(4rem,7.1vw,5.6rem)}                    /* 一行放得下「先試一題。」 */
  .try-g{margin-top:.6rem}.try-key{grid-column:2}
  .try-o,.nojs .try-g>ol>li{min-height:4.9rem;padding-left:1.35rem}.try-why>div{padding-left:4.55rem}.try-t{font-size:1.5rem}
 }

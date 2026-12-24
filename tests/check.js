@@ -235,6 +235,19 @@ const GROUPS = {
     t.ok(`關掉 JavaScript：${r.n} 節全部攤開`, !r.sec.length && r.msg, r.sec.join()); t.ok('關掉 JavaScript：答案和說明都看得到', !r.why && !r.ans, `${r.why} 段說明、${r.ans} 個答案看不到`); t.ok(`關掉 JavaScript：${r.sims} 個模擬器都有第一張圖`, !r.sim.length, r.sim.join()); t.ok('關掉 JavaScript：首頁的字都在', !r.home.length, few(r.home)); t.ok('關掉 JavaScript：沒有按了沒反應的按鈕、沒有左右溢出', !r.dead.length && !r.over.length, few([...r.dead, ...r.over])); return p;
   },
 
+  /* 下載回來直接點兩下打開（file://）：瀏覽器不讓 WebGL 讀圖片，首頁改用定格的圖，聖嬰的圖要跟著字幕換。字型載不進來不算錯，會用系統字型 */
+  async disk(t) {
+    const p = await open('', { url: 'file://' + path.join(ROOT, 'index.html'), q: '' }), year = () => p.evaluate(() => K.$('[data-e=year]').textContent), told = () => p.evaluate(() => K.$('.enso-still svg').getAttribute('aria-label').split('的')[0]), got = [];
+    for (const [at, want] of [[.3, '正常年'], [.62, '聖嬰年'], [.86, '反聖嬰年']]) {
+      await p.evaluate(f => { const e = K.$('.enso'); scrollTo({ top: scrollY + e.getBoundingClientRect().top + (e.offsetHeight - innerHeight) * f, behavior: 'instant' }) }, at);
+      for (let i = 0; i < 40 && await year() !== want; i++) await wait(50); got.push(await year() + await told());
+    }
+    const n = await p.evaluate(() => K.$$('.scene:has(canvas)').length), r = { n, gl: 0 }; for (let i = 0; i < n; i++) if (!await p.waitForFunction(i => { const e = K.$$('.scene:has(canvas)')[i]; scrollTo({ top: scrollY + e.getBoundingClientRect().top + 9, behavior: 'instant' }); return e.matches('.no-gl') && K.seen(K.$('.still', e)) }, i, { timeout: 3000 }).catch(() => 0)) r.gl++;      /* 場景捲到附近才會啟動 */
+    t.ok(`從電腦直接打開：${r.n} 個場景換成定格的圖`, r.n > 0 && !r.gl, `${r.gl} 個沒換`);
+    t.ok('從電腦直接打開：聖嬰的圖跟著字幕換', got.join() === '正常年正常年,聖嬰年聖嬰年,反聖嬰年反聖嬰年', got.join()); t.ok('從電腦直接打開：可以作答', await p.evaluate(() => { K.go('1'); const q = K.$('#s1 .q'); K.answer(q, 'right'); return q.classList.contains('done') }));
+    p.errs = p.errs.filter(e => !/font|ERR_FAILED/.test(e)); return p;
+  },
+
   async offline(t) {
     const s = await serve(), p = await open('', { url: s.url, serviceWorkers: 'allow', q: 'assets/licenses.txt' });
     /* 同一個網域還有別的網站：先放兩個別人的快取，和一個自己的舊版本 */
@@ -280,8 +293,8 @@ const GROUPS = {
         await look('一開始'); const buttons = () => $$('.ctl button', E).filter(b => K.seen(b) && !b.closest('.quiz') && !b.matches('.play'));
         const slide = async w => { for (const [i, r] of $$('input[type=range]', E).entries()) { if (!K.seen(r)) continue; const all = new Set(), v0 = r.value, set = async v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); all.add(pic()); await look(`${w}滑桿 ${i + 1} 在 ${r.value}`) }; for (const q of [0, .5, 1]) await set(+r.min + (r.max - r.min) * q); if (all.size < 3) dead.push(`${w}滑桿 ${i + 1}`); await set(v0) } };
         await slide(''); for (let i = 0; i < buttons().length; i++) { const b = buttons()[i], on = b.getAttribute('aria-pressed') === 'true', a = pic(); b.click(); if (!on && pic() === a) dead.push('「' + b.textContent + '」'); await look('「' + b.textContent + '」') }
-        /* 播放：畫面會動，再按一次會停 */
-        const play = $('.play', E); if (play) { const a = pic(); play.click(); await new Promise(r => setTimeout(r, 180)); if (pic() === a) dead.push('播放'); await look('播放中'); if (play.textContent === '暫停') play.click(); const c = pic(); await new Promise(r => setTimeout(r, 90)); if (pic() !== c) dead.push('暫停') }
+        /* 播放：畫面會動，再按一次會停。電腦忙的時候第一格會晚一點，最多等 2 秒 */
+        const play = $('.play', E); if (play) { const a = pic(); play.click(); for (let i = 0; i < 40 && pic() === a; i++) await new Promise(r => setTimeout(r, 50)); if (pic() === a) dead.push('播放'); await look('播放中'); if (play.textContent === '暫停') play.click(); const c = pic(); await new Promise(r => setTimeout(r, 90)); if (pic() !== c) dead.push('暫停') }
         /* 考考自己 */
         for (let i = 0; i < 4 && $('.go', E); i++) { $('.go', E).click(); const b = $$('.quiz .chips button', E); if (!b.length) { dead.push('考考自己'); break } await look('出題'); b[i % b.length].click(); if (!$('.quiz :is(.ok,.no)', E)) dead.push('考考自己沒有批改'); await look('批改') }
         return { n, bad: K.uniq(bad), dead: K.uniq(dead), dim };
