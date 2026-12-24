@@ -31,3 +31,14 @@
  .current-veil{background:linear-gradient(to right,#000 0,rgba(0,0,0,.7) 24%,rgba(0,0,0,0) 46%)}}
 /* 手機橫放：矮，字幕窄一點、小一點 */
 @media (max-height:30rem) and (orientation:landscape){.current .beat{max-width:min(23rem,46vw);bottom:1.9rem}.current .beat h2,.current .beat h3{font-size:1.6rem}.current .beat p:not(.eyebrow){font-size:.95rem;line-height:1.45}.current .beat .current-day b{font-size:2.6rem}.current-end ul{margin-top:.5rem}.current .current-note{display:none}}
+/* 沒有 WebGL：靜態的地球放在字幕讓出來的地方，字幕照樣跟著捲動換。沒有 JavaScript：圖在上面，字幕一段一段排下來 */
+.current-still text{font:600 13px/1 var(--sans);fill:#eef3f8;paint-order:stroke;stroke:#030a14;stroke-opacity:.75;stroke-width:3px;stroke-linejoin:round}
+.current-still .current-hot{fill:#ffb27d}.current-still .current-cool{fill:#92ceff}.current-still .current-land{fill:#a3b0bd}
+:is(.no-gl.current,.nojs .current) :is(.current-tags,.current-tabs,.current-veil){display:none}
+.no-gl .current-still{position:absolute;left:0;top:calc(var(--bar-h) + env(safe-area-inset-top) + .6rem);width:100%;height:calc(100svh - var(--bar-h) - 21rem)}
+.current.no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
+.nojs .current .current-still{width:min(100%,30rem);height:auto;margin:0 auto}
+.nojs .current .current-note{position:static;margin:2.2rem var(--gut) 0;white-space:normal}
+@media (min-width:60rem){.no-gl .current-still{left:46%;width:52%;top:calc(var(--bar-h) + 1.5rem);height:calc(100svh - var(--bar-h) - 3rem)}
+ .nojs .current .current-still{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:36rem}.nojs .current :is(.beat,.current-note){margin-left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (max-height:30rem) and (orientation:landscape){.no-gl .current-still{left:50%;width:50%;top:calc(var(--bar-h) + .4rem);height:calc(100svh - var(--bar-h) - .8rem)}}
