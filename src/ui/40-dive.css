@@ -50,6 +50,6 @@
 .js .dive-still i{height:420%}
 /* 沒有 JavaScript：畫好的圖和一段一段的字 */
 .nojs .dive-gauge,.nojs .dive-tabs{display:none}
-.nojs .dive-note{position:relative;margin:2.2rem var(--gut) 0;white-space:normal}
+.nojs .dive-note{position:relative;left:0;bottom:0;margin:2.2rem var(--gut) 0;white-space:normal}
 .nojs .dive-chart{position:relative;width:min(100% - 2*var(--gut),25rem);height:auto;margin:0 auto}
-@media (min-width:60rem){.nojs .dive .beat,.nojs .dive .dive-note{margin-left:max(var(--gut),50% - 38rem + var(--gut))}.nojs .dive-chart{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:34rem}}
+@media (min-width:60rem){.nojs .dive .beat,.nojs .dive .dive-note{margin-left:max(var(--gut),50% - 38rem + var(--gut))}.nojs .dive-chart{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:34rem}.nojs .dive-chart text{font-size:.78rem}.nojs .dive-chart text.d{font-size:.95rem}.nojs .dive-names text:not(.d){font-size:.74rem}.nojs .dive-line{stroke-width:3}}

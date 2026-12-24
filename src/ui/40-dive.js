@@ -93,13 +93,13 @@ void main(){
   }
 
   /* ---------- 剖面圖 ---------- */
-  const note = $('.dive-note'), NOTE = [note.textContent, note.dataset.other];
+  const note = $('.dive-note'), NOTE = [note.textContent, note.dataset.other];      /* 出處跟著字幕出現：字幕滑進來的時候先讓開，才不會疊在一起 */
   let base, kinds, cur, from, go = 1, pick = 0; const LIST = Z.map((_, i) => i).filter(i => i <= 80 ? i % 2 === 0 : i % 8 === 0), path = (t, X, Y) => 'M' + LIST.map(i => X(t[i]).toFixed(1) + ' ' + Y(Z[i]).toFixed(1)).join('L');
   /* d：鏡頭的深度。u：0 是北緯 25°、縱軸到 2,000 公尺；1 是選到的緯度、縱軸到 1,000 公尺 */
   function chart(p, d, u) {
     const up = ramp(p, .73, .775), end = ramp(p, .92, .955), [y0, y1] = [0, 1].map(i => mix(mix(G.A[i], G.B[i], up), G.C[i], end)), zm = mix(DEEP, LID, u), X = t => G.x0 + t / 30 * (G.x1 - G.x0), Y = z => y0 + z / zm * (y1 - y0);
     const t = u ? base.t.map((v, i) => mix(v, cur.t[i], u)) : base.t, h = mix(base.h, cur.h, u), kept = mix(1, cur.on, u), on = ramp(kept, .5, 1), now = line(d, Z, t), yd = Math.min(Y(d), y1), x = X(now);
-    const seen = ramp(p, .095, .145); art.style.opacity = seen.toFixed(3); note.style.opacity = (seen * clamp(Math.abs(u - .5) * 4 - .4)).toFixed(3); say(note, u > .5 ? NOTE[1] : NOTE[0]); if (p < .09) return now;
+    const seen = ramp(p, .095, .145); art.style.opacity = seen.toFixed(3); note.style.opacity = (seen * clamp(Math.max(...beats.slice(1).map(b => +b.style.opacity)) * 2.5 - 1.5)).toFixed(3); say(note, u > .5 ? NOTE[1] : NOTE[0]); if (p < .09) return now;
     set(F.unit[0], { x: G.x0 - 13 * big, y: y0 - 15 * big }); set(F.axis[0], { d: `M${G.x0} ${y0}H${G.x1}M${G.x0} ${y0}V${y1}` }); set(F.sunk[0], { d: `M${G.x0} ${y0}V${yd}` });
     ticks.forEach(({ e, t, z }) => {
       const [m, s] = e.children; if (t !== undefined) { set(m, { d: `M${X(t)} ${y0}v-5` }); set(s, { x: X(t), y: y0 - 15 * big }); return }
