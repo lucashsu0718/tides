@@ -6,19 +6,19 @@
 .dive-gauge{position:absolute;left:var(--dive-x);right:var(--dive-r);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:baseline;margin:0;color:#fff;opacity:0;visibility:hidden;will-change:opacity}
 .dive-gauge b{font-size:clamp(3rem,min(19vw,10.5vh),8rem);font-weight:700;line-height:1;letter-spacing:-.045em}
 .dive-gauge i{font:600 clamp(.95rem,.8rem + .7vw,1.3rem)/1 var(--sans);color:#c6d2dd;margin-left:.4em}
-.dive-gauge em{margin-left:auto;font-style:normal;font-weight:700;font-size:clamp(1.55rem,6.6vw,2.6rem);line-height:1;letter-spacing:-.03em}
+.dive-gauge em{margin-left:auto;font-style:normal;font-weight:700;font-size:clamp(1.6rem,7.6vw,3rem);line-height:1;letter-spacing:-.03em}
 .dive-gauge small{font-size:.6em;font-weight:600;letter-spacing:0;margin-left:.08em}
 .dive-chart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .dive-chart text{font:600 .78rem/1 var(--sans);fill:#aebbc7;dominant-baseline:central}
 .dive-chart text.d{font:700 .95rem/1 var(--display);fill:#fff}
-.dive-ticks path{stroke:#dcebfa;stroke-opacity:.42;fill:none}
+.dive-ticks path{stroke:#dcebfa;stroke-opacity:.34;fill:none}.dive-ticks .dive-sunk{stroke-opacity:.8}
 .dive-cut{stroke:#dcebfa;stroke-opacity:.6;stroke-dasharray:3 4;fill:none}
 .dive-line,.dive-halo,.dive-others path{fill:none;stroke:url(#dive-heat);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.dive-halo{stroke-width:13;stroke-opacity:.17}
+.dive-halo{stroke-width:15;stroke-opacity:.09}.dive-near{stroke-width:8;stroke-opacity:.15}
 .dive-others path{stroke:#dcebfa;stroke-width:1.2;stroke-opacity:.4}
 .dive-bands rect{fill:url(#dive-lit)}
 .dive-read{stroke:#dcebfa;stroke-opacity:.45;fill:none}
-.dive-dot{fill:#fff}.dive-glow{fill:#fff;fill-opacity:.24}
+.dive-dot{fill:#fff}
 /* 換緯度 */
 .dive-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:25rem;margin-top:1rem;padding:3px;border-radius:99rem;background:rgba(200,222,245,.13)}
 .dive-tabs button{position:relative;border:0;background:none;min-height:2.75rem;padding:0;font:600 .95rem/1 var(--sans);color:#c6d2dd;border-radius:99rem;-webkit-tap-highlight-color:transparent;transition:color .25s}
