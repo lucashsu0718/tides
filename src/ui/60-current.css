@@ -1,0 +1,29 @@
+/* 海流：地球由 60-current.js 的著色器畫，海流是上面兩張畫布，字是一般的元素 */
+.current{--bg:#000;background:#000}
+.current>.pin>canvas{pointer-events:none}
+/* 字幕後面壓暗，亮的水流經過時字還是清楚 */
+.current-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,#000 0,rgba(0,0,0,.86) 24%,rgba(0,0,0,0) 40%)}
+/* 畫面裡的名字 */
+.current-tags,.current-tags b{position:absolute;left:0;top:0;pointer-events:none}
+.current-tags b{font:600 .84rem/1.2 var(--sans);white-space:nowrap;color:#eef3f8;text-shadow:0 0 .3em rgba(0,5,12,.95),0 0 .9em rgba(0,5,12,.8);will-change:transform,opacity;opacity:0}
+.current-tags .current-land{color:#a3b0bd;font-size:.78rem}
+.current-tags .current-wind{color:#c9d6e3;font-size:.78rem}
+.current-tags .current-hot{color:#ffb27d}.current-tags .current-cool{color:#92ceff}.current-tags .current-deep{color:#a9c1ff}
+.current .beat b.current-hot{color:var(--hot)}.current .beat b.current-cool{color:var(--cool)}
+.current-big{font-size:clamp(3.4rem,2rem + 7vw,6.4rem);line-height:1;letter-spacing:-.035em;margin:0 0 .12em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 夏天、冬天 */
+.current-tabs{position:absolute;top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.6rem,1.8vh,1.2rem));left:50%;translate:-50% 0;display:grid;grid-template-columns:1fr 1fr;width:11rem;padding:3px;border-radius:99rem;background:rgba(34,40,48,.82);opacity:0;visibility:hidden}
+.current-tabs button{position:relative;border:0;background:none;min-height:2.4rem;padding:0;font:600 .9rem/1 var(--sans);color:#b6c1cc;border-radius:99rem;-webkit-tap-highlight-color:transparent;transition:color .25s}
+.current-tabs button::before{content:"";position:absolute;inset:-.35rem 0}
+.current-tabs button:focus-visible{border-radius:99rem;outline-offset:0}
+.current-tabs button[aria-current]{color:#fff;font-weight:700}
+.current-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:99rem;background:#4a5560}
+/* 最後的連結 */
+.current-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
+.current-end li{border-top:1px solid var(--hair)}
+.current-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
+.current-end a.more i{font-style:normal;width:2rem;flex:none;color:var(--fg2);font-variant-numeric:tabular-nums}
+.current-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--tide);flex:none}
+.current .safe>.current-note{position:absolute;margin:0;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);font:400 .75rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
+@media (min-width:60rem){.current .beat{max-width:min(34rem,42vw)}.current-tags b{font-size:1rem}.current-tags .current-land,.current-tags .current-wind{font-size:.92rem}.current .safe>.current-note{left:max(var(--gut),50% - 38rem + var(--gut))}
+ .current-veil{background:linear-gradient(to right,#000 0,rgba(0,0,0,.7) 24%,rgba(0,0,0,0) 46%)}}
