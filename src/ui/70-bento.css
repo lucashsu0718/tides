@@ -1,0 +1,103 @@
+/* 還有這些，也會考：十一格，大小和質感都不一樣，每格只講一件事。
+   淺色的格子跟著深淺色走（圖也用 token），.dark 的三格是本來就深色的圖 */
+.bento{--bento-land:color-mix(in srgb,var(--fg) 13%,var(--card));--bento-sea:color-mix(in srgb,var(--tide) 10%,var(--card));--bento-p:1.1rem}
+.bento-g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:0;padding:0;list-style:none}
+.bento-g>li{display:grid;min-width:0}
+.bento-w{grid-column:span 2}
+.bento-t{position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;min-width:0;min-height:17.25rem;padding:var(--bento-p) var(--bento-p) 0;border-radius:var(--r);background:var(--card);color:var(--fg);-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
+.bento-t:hover{text-decoration:none}.bento-t:active{transform:scale(.985)}
+.bento-t.dark{background:#04070b}.bento-t.dark::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(235,242,250,.08);pointer-events:none}      /* 深色畫面裡，深色的格子靠這條細線看得出邊界 */
+.bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .4rem;font-size:.84rem;line-height:1.35;letter-spacing:0;color:var(--fg2)}
+.bento-t small::after{content:"";flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
+.bento-t h3{font-size:1.3rem;line-height:1.24;letter-spacing:-.014em}
+.bento-t p{margin:.45rem 0 0;font-size:.84rem;line-height:1.52;color:var(--fg2);word-break:keep-all}
+.bento-w h3{font-size:1.75rem;line-height:1.18}.bento-w p{font-size:.93rem}
+/* 圖：大多墊在字的後面、貼著底邊 */
+.bento-art{position:absolute;z-index:-1;inset:0}
+.bento-art svg{position:absolute;max-width:none;overflow:visible}
+.bento-art text{font:600 14px/1 var(--sans);fill:var(--fg)}
+.bento-art text.d{font-family:var(--display);font-weight:700}
+.bento-land{fill:var(--bento-land)}.bento-sea{fill:var(--bento-sea)}
+.bento-dim{stroke:color-mix(in srgb,var(--fg) 20%,transparent)}
+
+/* 溫鹽環流：整個世界的海，從南極上空看 */
+.bento-flow .bento-t{min-height:30.5rem;padding-top:1.4rem}
+.bento-flow h3{font-size:2.2rem;line-height:1.12;letter-spacing:-.02em}.bento-flow p{max-width:19em}
+.bento-flow svg{width:102%;left:-1%;top:10.4rem;aspect-ratio:1}
+.bento-flow text{font-size:6.8px;fill:#dfe8f1}
+/* 鹽度：1000 個點裡有 35 個是藍的 */
+.bento-salt h3{font-size:3.15rem;line-height:1.05;letter-spacing:-.045em;margin:.1rem 0 .1rem -.04em;white-space:nowrap}
+.bento-salt .bento-art{position:static;margin:auto 0 var(--bento-p);padding-top:.7rem}.bento-salt svg{position:static;width:100%;height:auto}
+/* 湧升流 */
+.bento-up svg{left:0;bottom:0;width:100%;height:7rem}.bento-up text{font-size:23px}
+/* 潮差：圖的大小固定，格子愈寬，兩邊的海露出愈多 */
+.bento-range .bento-t{min-height:18.4rem}
+.bento-range svg{--bento-h:clamp(9.3rem,44.5vw,10.6rem);bottom:0;height:var(--bento-h);width:calc(var(--bento-h)*3.158);left:calc(50% - var(--bento-h)*1.579)}
+.bento-range text.d{font-size:17px}.bento-range text{font-size:14.5px}.bento-range .bento-t2{fill:var(--fg2)}
+/* 突堤：虛線是蓋堤前的海岸線，沙一來一去，兩邊就不一樣了 */
+.bento-coast .bento-t{min-height:22rem;background:var(--bento-sea)}
+.bento-coast svg{inset:auto 0 0;width:100%;height:66%;-webkit-mask:linear-gradient(transparent,#000 26%);mask:linear-gradient(transparent,#000 26%)}
+.bento-coast .bento-land{fill:color-mix(in srgb,var(--sand) 62%,var(--card))}
+.bento-coast text{font-size:15.5px}.bento-coast .bento-t3{font-size:13.5px;fill:var(--fg2);paint-order:stroke;stroke:var(--bento-sea);stroke-width:4px;stroke-linejoin:round}
+.bento-sand{stroke:color-mix(in srgb,var(--sand) 45%,var(--fg))}
+/* 颱風：暖海面上的一道冷水 */
+.bento-ty svg{width:19rem;height:19rem;left:calc(44% - 9.5rem);top:calc(64% - 9.5rem)}
+.bento-ty .bento-art::after{content:"";position:absolute;inset:0;background:linear-gradient(#04070b 30%,rgba(4,7,11,.86) 40%,rgba(4,7,11,.4) 50%,rgba(4,7,11,0) 62%)}
+/* 聖嬰指數：每一條是一年冬天 */
+.bento-oni .bento-art{position:static;margin:auto 0 var(--bento-p);padding-top:1rem}.bento-oni svg{position:static;width:100%;height:auto}
+.bento-dim2{stroke:color-mix(in srgb,var(--fg) 26%,transparent)}.bento-ax{stroke:color-mix(in srgb,var(--fg) 34%,transparent)}
+.bento-yr{display:flex;justify-content:space-between;margin-top:.3rem;font:600 .74rem/1 var(--display);color:var(--fg3)}
+/* 波浪：跟潮差一樣是固定大小，格子愈寬，左邊露出愈多外海 */
+.bento-wave .bento-t{min-height:17rem}
+.bento-wave svg{right:0;bottom:0;height:10rem;width:52.63rem}
+/* 三個複習工具：只用字 */
+.bento-all .bento-t{min-height:18.5rem;background:var(--card)}
+.bento-ls{position:absolute;inset:9.4rem var(--bento-p) 0;-webkit-mask:linear-gradient(#000 40%,transparent 96%);mask:linear-gradient(#000 40%,transparent 96%)}
+.bento-ls span{display:flex;justify-content:space-between;gap:1rem;padding:.36rem 0;border-top:1px solid var(--hair);font-size:.9rem;line-height:1.5;color:var(--fg)}
+.bento-ls i{font:600 .82rem/1.65 var(--display);color:var(--fg2)}
+.bento-chk .bento-art,.bento-num .bento-art{position:static;margin:auto 0 var(--bento-p);padding-top:.9rem}
+.bento-qa span{display:block;font-size:.8rem;line-height:1.5;color:var(--fg2)}
+.bento-qa span:nth-child(3){display:none}.bento-qa span+span{margin-top:.45rem}
+.bento-qa b{position:relative;display:block;width:max-content;margin-top:.1rem;font:700 .95rem/1.4 var(--display);color:var(--fg)}
+.bento-qa b::after{content:"";position:absolute;inset:.08em -.12em;border-radius:.24em;background:var(--fg);transform-origin:100% 50%;transition:transform .5s var(--ease)}
+.bento-num .bento-t{background:var(--tide);color:var(--bg)}
+.bento-num .bento-t :is(small,p){color:inherit}
+.bento-fm span{display:block;font-size:.92rem;line-height:1.5;letter-spacing:0}.bento-fm span:first-child{font-size:1.9rem;line-height:1.35;letter-spacing:-.02em}
+
+@media (hover:hover){
+ .bento-t:hover small::after{translate:.22em 0}
+ .bento-chk a:hover b::after{transform:scaleX(0)}.bento-chk span:nth-child(2) b::after{transition-delay:.08s}.bento-chk span:nth-child(3) b::after{transition-delay:.16s}      /* 滑鼠移上去，答案才掀開 */
+}
+
+/* 格子進場時，圖裡的變化發生一次。沒有 JavaScript 或減少動態時，直接是最後的樣子 */
+@media (prefers-reduced-motion:no-preference){
+ .js .bento .bento-in{opacity:0;transition:opacity 1.1s var(--ease);transition-delay:calc(.45s + var(--bento-d,0)*.3s)}
+ .js .bento .in .bento-in{opacity:1}
+ .js .bento-eye{transform:rotate(70deg);transform-origin:200px 200px;transition:transform 2.6s var(--ease) .2s}
+ .js .bento-gain,.js .bento-loss{transform:scaleX(0);transform-origin:126px 0;transition:transform 2.2s var(--ease) .8s}
+ .js .in :is(.bento-eye,.bento-gain,.bento-loss){transform:none}
+}
+
+/* ---------- 寬螢幕：四欄五列，剛好排滿 ---------- */
+@media (min-width:60rem){
+ .bento{--bento-p:1.6rem}
+ .bento-g{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,19rem) auto;gap:1.25rem}
+ .bento-g .bento-t{min-height:0}
+ .bento-t small{font-size:.95rem;margin-bottom:.5rem}.bento-t h3{font-size:1.55rem}.bento-t p{font-size:.95rem}
+ .bento-w h3{font-size:2rem}.bento-w p{font-size:1.02rem}
+ .bento-flow,.bento-coast{grid-row:span 2}.bento-oni{grid-column:auto}.bento-ty{grid-column:span 2}.bento-wave{grid-column:span 3}
+ .bento-flow .bento-t{padding:2rem 2.1rem 0}.bento-flow h3{font-size:3rem}.bento-flow p{font-size:1.1rem;max-width:18em}
+ .bento-flow svg{width:104%;left:-2%;top:7rem}.bento-flow text{font-size:4.9px}
+ .bento-salt h3{font-size:5.4rem}
+ .bento-up svg{height:9.6rem}.bento-up text{font-size:15px}
+ .bento-range svg{--bento-h:11rem}
+ .bento-coast svg{height:72%}.bento-coast text{font-size:11px}.bento-coast .bento-t3{font-size:9.6px}
+ .bento-ty svg{width:27rem;height:27rem;left:calc(68% - 13.5rem);top:calc(48% - 13.5rem)}
+ .bento-ty .bento-art::after{background:linear-gradient(90deg,#04070b 6%,rgba(4,7,11,.93) 20%,rgba(4,7,11,.74) 32%,rgba(4,7,11,.42) 45%,rgba(4,7,11,.16) 56%,rgba(4,7,11,0) 68%)}.bento-ty h3{font-size:2rem}.bento-ty p{font-size:1.02rem;max-width:12em}
+ .bento-oni h3{font-size:1.55rem}.bento-oni p{font-size:.92rem}
+ .bento-wave svg{height:12rem;width:63.16rem}
+ .bento-all .bento-t,.bento-chk .bento-t,.bento-num .bento-t{min-height:17.5rem}
+ .bento-all :is(h3,p){max-width:46%}
+ .bento-ls{inset:0 var(--bento-p) 0 54%;padding-top:1.45rem;-webkit-mask:linear-gradient(#000 45%,transparent 97%);mask:linear-gradient(#000 45%,transparent 97%)}.bento-ls span:first-child{border-top:0}
+ .bento-fm span:first-child{font-size:2.7rem}.bento-fm span{font-size:1.05rem}
+}
