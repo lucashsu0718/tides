@@ -132,7 +132,7 @@ void main(){
       vec4 r=texture2D(glow,vec2(atan(n.y,n.x)/TAU,v));vec2 F=n.z>.07?G.xy:G.zw;float lit=F.x*(1.-smoothstep(F.y-.045,F.y,r.a));r.rgb*=r.rgb;o+=r.rgb*lit*mix(1.,.22,land)*mix(1.,.12+2.2*(max(r.r,r.b)-min(r.r,r.b))/(max(r.r,r.b)+.02),sort);
       vec4 t=texture2D(deep,vec2(atan(n.y,n.x)/TAU,v));o+=t.rgb*t.rgb*Q.x*(1.-smoothstep(Q.z-.03,Q.z+.01,t.a))*mix(1.,.10,land);
       o+=vec3(.09,.30,.84)*pow(f,4.)*(.04+.46*day);
-      c=mix(c,o,clamp(.5-alt/(px*far),0.,1.)*seen);
+      c=mix(c,o*seen,clamp(.5-alt/(px*far),0.,1.));      /* 貼圖還沒好的時候，先看到一顆邊緣發亮的黑色圓球 */
     }
   }
   gl_FragColor=vec4(film(c*fade,gl_FragCoord.xy),1.);}`;
