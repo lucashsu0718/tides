@@ -27,6 +27,7 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 @media (prefers-reduced-motion:reduce){.meter i,.pn a::before,.chk-list input::before,.lic summary::after{transition:none}}
 @keyframes read-in{from{opacity:0;transform:translateY(1rem)}}
 @keyframes read-fade{from{opacity:0}}
+main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只是給報讀軟體用的，不畫框 */
 
 /* ---------- 內文 ---------- */
 .text>p{margin:0 0 1.25em;color:var(--read-ink);text-wrap:pretty}

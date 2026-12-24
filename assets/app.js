@@ -9,9 +9,14 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)) } catc
 const secs = $$('main>section'), ids = secs.map(s => s.id.slice(1)), title = Object.fromEntries(secs.map(s => [s.id.slice(1), s.dataset.t])), site = document.title;
 const key = q => q.dataset.u;                                        /* 題目的固定代號，增刪題目也不會對錯題 */
 const isNo = id => /^\d+$/.test(id) && id !== '0';
-let cur = '0'; const left = {};                                      /* left：每一節離開時捲到哪裡，按上一頁會回到那裡 */
-/* 捲到某個元素：自己算位置，不影響外層容器 */
-const goTo = (el, mid) => { const r = el.getBoundingClientRect(), top = scrollY + r.top; scrollTo(0, Math.max(0, mid ? top - (innerHeight - r.height) / 2 : top - 84)) };
+/* 捲動位置自己記，不交給瀏覽器：第一次按上一頁（或關上目錄）時，它會把網址的 #s5 當成頁內連結，跳回那一節的最上面。
+   left：每一節離開時捲到哪裡。手機常在背景把網頁收掉再重新載入，所以也存一份在 sessionStorage */
+let cur = '', left = {}; const PLACE = KEY + '-y';
+try { history.scrollRestoration = 'manual'; left = JSON.parse(sessionStorage.getItem(PLACE)) || {} } catch (e) { }
+const keep = () => { left[cur] = Math.round(scrollY); try { sessionStorage.setItem(PLACE, JSON.stringify(left)) } catch (e) { } };
+addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep() });
+/* 捲到某個元素：自己算位置，不影響外層容器。mid：放在畫面中間（比畫面高的就對齊上面） */
+const goTo = (el, mid) => { const r = el.getBoundingClientRect(); scrollTo(0, Math.max(0, scrollY + r.top - Math.max(84, mid ? (innerHeight - r.height) / 2 : 0))) };
 
 /* ---------- 目錄：抽屜 ----------
    打開時在瀏覽紀錄裡多放一筆，手機按「返回」就會關上抽屜，而不是離開這一頁 */
@@ -29,31 +34,36 @@ $('#btnToc').addEventListener('click', openToc); $('#tocX').addEventListener('cl
 addEventListener('keydown', e => { if (e.key === 'Escape') closeToc() });
 
 /* ---------- 換頁 ---------- */
+/* o：push 要不要多一筆瀏覽紀錄、back 回到上次捲到的地方、q 跳到哪一題、el 跳到哪個元素 */
 function show(id, o = {}) {
   if (!ids.includes(id)) id = '0';
-  left[cur] = scrollY; cur = id; if (id === 'W') wrongBook();
-  secs.forEach(s => s.classList.toggle('on', s.id === 's' + id)); document.body.classList.toggle('at-home', id === '0');
-  mountSims($('#s' + id));
+  if (cur) left[cur] = scrollY; cur = id; if (id === 'W') wrongBook();
+  const S = $('#s' + id); secs.forEach(s => s.classList.toggle('on', s === S)); document.body.classList.toggle('at-home', id === '0');
+  mountSims(S); if (id === '0') COVER.home(); else COVER.opener(id, count);      /* 會改變頁面高度的都先做完，後面捲到的位置才準 */
   $$('.toc a').forEach(a => a.dataset.go === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.bar .now-at').textContent = id === '0' ? '' : (isNo(id) ? id + '　' : '') + title[id]; document.title = id === '0' ? site : title[id] + '｜Tides'; tint();
-  if (o.push !== false) try { history[history.state?.toc ? 'replaceState' : 'pushState']({ id }, '', id === '0' ? location.pathname + location.search : '#s' + id) } catch (e) { }
+  try { if (o.push === false) history.replaceState({ id }, ''); else history[history.state?.toc ? 'replaceState' : 'pushState']({ id }, '', id === '0' ? location.pathname + location.search : '#s' + id) } catch (e) { }      /* 從抽屜選的：蓋掉抽屜那一筆，按上一頁才會回到原來那一節 */
   if (isNo(id)) { mem.last = id; save() }
-  setToc(false, false);
-  const unfold = el => { const d = el.closest('details'); if (d) d.open = true };
-  if (o.el) { unfold(o.el); goTo(o.el, true); o.el.classList.remove('found'); void o.el.offsetWidth; o.el.classList.add('found') }
-  else if (o.q) { const q = document.getElementById('q' + o.q); if (q) { unfold(q); goTo(q); q.querySelector('.op,button')?.focus({ preventScroll: true }) } }
-  else scrollTo(0, o.back ? left[id] || 0 : 0);
-  resume(); line(); if (id === '0') COVER.home(); else COVER.opener(id, count);
+  setToc(false, false); resume();
+  const q = o.q && document.getElementById('q' + o.q), unfold = el => { const d = el.closest('details'); if (d) d.open = true }, focus = el => { el.tabIndex = -1; el.focus({ preventScroll: true }) };
+  if (o.el) { unfold(o.el); goTo(o.el, true); focus(o.el); o.el.classList.remove('found'); void o.el.offsetWidth; o.el.classList.add('found') }
+  else if (q) { unfold(q); goTo(q); $('.op,button', q)?.focus({ preventScroll: true }) }
+  else if (o.back) { const y = left[id] || 0; if (y > root.scrollHeight - innerHeight) $$('.more', S).forEach(d => d.open = true); scrollTo(0, y) }      /* 頁面不夠長：剛才「加練」是打開的 */
+  else { scrollTo(0, 0); if (o.push !== false) focus($('h1,h2', S)) }      /* 焦點移到新的標題，報讀軟體和鍵盤才會從這裡往下 */
+  line();
 }
-document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, { q: a.dataset.q }) });
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-go]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();      /* 按著 Ctrl 是要開新分頁，交給瀏覽器 */
+  if (a.dataset.go === cur && !a.dataset.q) { closeToc(); scrollTo(0, 0) } else show(a.dataset.go, { q: a.dataset.q });      /* 已經在這一節：回到最上面，不多留一筆紀錄 */
+});
 /* 網址可以指到某一節（#s15）或某一題（#q15-3） */
 const fromHash = () => { const m = location.hash.match(/^#([sq])(\w+)(-\d+)?$/); return m ? [m[2], { push: false, q: m[1] === 'q' && m[3] ? m[2] + m[3] : undefined }] : ['0', { push: false }] };
 addEventListener('popstate', e => {
   if (skip) { skip = false; return }
-  if (!toc.hidden) { setToc(false); return }
-  if (e.state?.id) show(e.state.id, { push: false, back: true }); else { const [id, o] = fromHash(); show(id, { ...o, back: !o.q }) }
+  const [id, o] = e.state?.id ? [e.state.id, { push: false, back: true }] : fromHash();      /* 沒有 state 的是剛在網址列改的 # */
+  if (!toc.hidden) { setToc(false); if (id === cur) return }      /* 抽屜開著時按上一頁：只關抽屜 */
+  show(id, o);
 });
-if (history.state?.toc) history.replaceState({ ...history.state, toc: undefined }, '');      /* 抽屜開著時重新整理：抽屜沒了，那筆紀錄也要還原 */
 
 /* ---------- 導覽列下緣的線：這一節讀到哪裡 ---------- */
 const strip = $('.read'); let tick = 0;
@@ -146,7 +156,7 @@ function wrongBook() {
 
 /* ---------- 搜尋 ---------- */
 const find = $('#find'), hits = $('#hits'), list = $('#tocList'); let index;
-const norm = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+const norm = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ''), typed = () => find.value.replace(/[\u3105-\u312f\u02c7\u02ca\u02cb\u02d9]+/g, '').trim();      /* 還沒選字的注音不算，免得每打一個音就說找不到 */
 function build() {
   index = [];
   secs.forEach(s => {
@@ -159,16 +169,21 @@ function build() {
   });
 }
 function search() {
-  const v = norm(find.value); hits.hidden = !v; list.hidden = !!v; toc.scrollTop = 0; if (!v) return; if (!index) build();
+  const v = norm(typed()); hits.hidden = !v; list.hidden = !!v; toc.scrollTop = 0; if (!v) return; if (!index) build();
   const r = index.filter(i => i.z.includes(v)).sort((a, b) => (b.k === '標題') - (a.k === '標題')); hits.innerHTML = `<p>${r.length ? `找到 ${r.length} 筆${r.length > 40 ? '，先列 40 筆' : ''}` : '找不到，換個短一點的詞試試'}</p>`;
   r.slice(0, 40).forEach(i => {
     const b = document.createElement('button'); b.type = 'button'; const h = document.createElement('small'); h.textContent = (isNo(i.n) ? i.n + '　' : '') + title[i.n] + (i.k && i.k !== '標題' ? '　' + i.k : '');
-    const w = find.value.trim(), p = i.t.toLowerCase().indexOf(w.toLowerCase()), from = p > 24 ? p - 16 : 0, s = document.createElement('span');
+    const w = typed(), p = i.t.toLowerCase().indexOf(w.toLowerCase()), from = p > 24 ? p - 16 : 0, s = document.createElement('span');
     if (p < 0) s.textContent = i.t.slice(from, from + 64); else { const m = document.createElement('mark'); m.textContent = i.t.slice(p, p + w.length); s.append((from ? '…' : '') + i.t.slice(from, p), m, i.t.slice(p + w.length, Math.max(p + w.length, from + 64))) }
     if (i.t.length > from + 64) s.append('…'); b.append(h, s); b.addEventListener('click', () => show(i.n, { el: i.el })); hits.append(b);
   });
 }
-find.addEventListener('input', search); find.addEventListener('keydown', e => { if (e.key === 'Escape' && find.value) { e.stopPropagation(); find.value = ''; search() } });
+find.addEventListener('input', search);
+find.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;      /* 輸入法選字時的 Enter 不算 */
+  if (e.key === 'Escape' && find.value) { e.stopPropagation(); find.value = ''; search() }
+  if (e.key === 'Enter') { const b = $('button', hits); if (b && !hits.hidden) { e.preventDefault(); b.focus() } else find.blur() }      /* 按「搜尋」：收起手機鍵盤，停在第一筆 */
+});
 
 /* ---------- 檢核表 ---------- */
 $$('.chk-list input').forEach(i => { i.checked = !!mem.c[i.id]; i.addEventListener('change', () => { if (i.checked) mem.c[i.id] = 1; else delete mem.c[i.id]; save() }) });
@@ -177,7 +192,8 @@ $$('.chk-list input').forEach(i => { i.checked = !!mem.c[i.id]; i.addEventListen
 $('.lic')?.addEventListener('toggle', e => { const p = $('pre', e.target); if (e.target.open && !p.textContent) fetch('assets/licenses.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => { p.textContent = t }).catch(() => { p.textContent = '讀不到授權檔，請重新整理再試一次。' }) });
 
 addEventListener('beforeprint', () => $$('.on details:not(.lic)').forEach(d => d.open = true));
-tally(); show(...fromHash());
-if (/^#s/.test(location.hash)) addEventListener('load', () => { if (scrollY < 200) scrollTo(0, 0) });
+/* 重新整理、或從別的網站按上一頁回來：回到剛才捲到的地方。其他情形照網址 */
+const [id0, o0] = fromHash(), again = /reload|back/.test(performance.getEntriesByType('navigation')[0]?.type) && id0 in left;
+tally(); show(id0, again ? { push: false, back: true } : o0);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => { }) } catch (e) { } });
 })();
