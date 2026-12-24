@@ -10,7 +10,9 @@
 .current-tags .current-wind{color:#c9d6e3;font-size:.78rem}
 .current-tags .current-hot{color:#ffb27d}.current-tags .current-cool{color:#92ceff}.current-tags .current-deep{color:#a9c1ff}
 .current .beat b.current-hot{color:var(--hot)}.current .beat b.current-cool{color:var(--cool)}
-.current-big{font-size:clamp(3.4rem,2rem + 7vw,6.4rem);line-height:1;letter-spacing:-.035em;margin:0 0 .12em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.current .beat p{word-break:keep-all}                    /* 只在標點後面和 <wbr> 換行 */
+.current .beat .current-day{margin:0 0 .9rem;color:var(--fg)}
+.current .beat .current-day b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(3.6rem,2.2rem + 6.4vw,6.4rem);line-height:1.02;letter-spacing:-.035em;padding-bottom:.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* 夏天、冬天 */
 .current-tabs{position:absolute;top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.6rem,1.8vh,1.2rem));left:50%;translate:-50% 0;display:grid;grid-template-columns:1fr 1fr;width:11rem;padding:3px;border-radius:99rem;background:rgba(34,40,48,.82);opacity:0;visibility:hidden}
 .current-tabs button{position:relative;border:0;background:none;min-height:2.4rem;padding:0;font:600 .9rem/1 var(--sans);color:#b6c1cc;border-radius:99rem;-webkit-tap-highlight-color:transparent;transition:color .25s}

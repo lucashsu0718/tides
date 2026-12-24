@@ -14,7 +14,7 @@ Tides.add(() => {
   /* ---------- 海流的路徑：真實的經緯度。每 4 個數字是中線上的一點：東經、北緯、半寬（度）、冷暖（−1 冷、0 不冷不暖、1 暖）。
      順序就是水流的方向。窄的地方流得快、寬的地方流得慢，所以西側又窄又快，東側又寬又慢 ---------- */
   const NORTH = [237, 16.8, 4, -.4, 226, 14.4, 4.5, -.15, 210, 13.4, 4.6, .05, 192, 13.2, 4.6, .2, 174, 13.2, 4.4, .36, 157, 13, 4, .52, 143, 12.9, 3.3, .68, 133.4, 13.2, 2.5, .84,      /* 北赤道海流，往西 */
-    127.6, 14.9, 1.7, .95, 124.7, 17.4, 1.25, 1, 123.2, 19.8, 1.05, 1, 122.5, 21.8, .92, 1, 122.65, 23.4, .88, 1, 123.15, 24.8, .88, 1, 124.6, 26.3, .88, 1, 126.9, 27.8, .88, 1, 129.2, 29.1, .88, 1, 131.6, 30.15, .92, 1, 134.3, 31.7, 1, 1, 137.2, 32.6, 1.05, 1, 139.9, 33.4, 1.1, 1,      /* 黑潮，往北 */
+    127.6, 14.9, 1.7, .95, 124.6, 17.4, 1.2, 1, 122.9, 19.8, 1, 1, 122.15, 21.8, .86, 1, 122.5, 23.4, .82, 1, 123.05, 24.8, .82, 1, 124.5, 26.3, .85, 1, 126.9, 27.8, .88, 1, 129.2, 29.1, .88, 1, 131.6, 30.15, .92, 1, 134.3, 31.7, 1, 1, 137.2, 32.6, 1.05, 1, 139.9, 33.4, 1.1, 1,      /* 黑潮，往北 */
     142.5, 34.9, 1.3, 1, 146.2, 36.1, 1.8, .98, 152, 37.1, 2.6, .86, 162, 38.7, 3.8, .62, 176, 40.5, 4.7, .36, 192, 42, 5.1, .1, 207, 43.1, 5, -.2, 219, 43.3, 4.6, -.5,      /* 北太平洋海流，往東 */
     227, 42.2, 4.1, -.8, 231, 39.4, 3.7, -.97, 233.4, 36.4, 3.3, -1, 235.9, 33.4, 3.2, -1, 238.7, 30.2, 3.2, -1, 240.8, 26.8, 3.2, -1, 241.8, 23.2, 3.4, -.92, 240.9, 19.7, 3.7, -.7];      /* 加利福尼亞海流，往南 */
   const SOUTH = [270, -7.2, 3, -.45, 256, -5, 3.4, -.18, 238, -5, 3.6, .03, 220, -6, 3.6, .2, 202, -7.5, 3.5, .36, 186, -9.5, 3.2, .55, 172, -12.5, 2.6, .75,      /* 南赤道海流，往西 */
@@ -25,7 +25,7 @@ Tides.add(() => {
   const WINTER = [121.6, 28.2, .7, -1, 120.95, 26.9, .6, -1, 120.3, 25.5, .5, -1, 119.6, 24.5, .46, -1, 118.85, 23.6, .46, -1, 118, 22.8, .5, -1, 116.6, 22, .6, -1];      /* 冬天的海峽：中國沿岸流，往南 */
   const DEEP = [-31, 61.5, 1.6, -1, -40, 56, 1.9, -1, -48, 49, 1.9, -1, -60, 39, 1.8, -1, -67, 28, 1.8, -1, -56, 15, 1.8, -1, -40, 4, 1.8, -1, -30, -8, 1.8, -1, -34, -22, 1.9, -1, -30, -37, 2, -1, -14, -48, 2.2, -1, 18, -52, 2.3, -1, 60, -53.5, 2.3, -1, 110, -57, 2.3, -1, 150, -60, 2.3, -1, 176, -56, 2.3, -1, 190, -42, 2.2, -1, 191, -24, 2.1, -1, 186, -5, 2.1, -1, 178, 15, 2.1, -1, 179, 34, 2.2, -1];      /* 溫鹽環流的深層：在北大西洋沉下去，繞過非洲南方，到北太平洋 */
   const SHALLOW = [186, 41, 1.6, .3, 204, 36, 1.6, .3, 212, 24, 1.6, .3, 204, 11, 1.5, .3, 180, 4, 1.4, .3, 152, 3, 1.2, .3, 134, 2, .9, .3, 127, -1, .7, .3, 125.5, -6, .7, .3, 121, -10.5, .9, .3, 100, -13, 1.4, .3, 70, -14, 1.5, .3, 48, -28, 1.4, .3, 34, -37.5, 1.4, .3, 14, -36, 1.5, .3, -6, -23, 1.6, .3, -28, -5, 1.5, .3, -45, 8, 1.5, .3, -59, 19, 1.4, .3, -73, 27.5, 1.3, .3, -73, 34.5, 1.3, .3, -58, 40.5, 1.5, .3, -36, 48, 1.6, .3, -18, 56, 1.6, .3, -14, 63, 1.4, .3];      /* 較淺的水回到北大西洋 */
-  const TRADE = [236, 28.5, 8, 0, 214, 22.5, 8, 0, 190, 17, 7.5, 0, 166, 13.5, 7, 0, 148, 12, 6.5, 0], WEST = [140, 32.5, 6.5, 0, 160, 38, 7, 0, 182, 42.5, 7.5, 0, 204, 45.5, 7.5, 0, 222, 47, 7, 0];
+  const TRADE = [236, 28.5, 8, 0, 214, 22.5, 8, 0, 190, 17, 7.5, 0, 166, 13.5, 7, 0, 148, 12, 6.5, 0], WEST = [142, 41, 4, 0, 160, 46.5, 4.4, 0, 180, 50, 4.6, 0, 202, 52, 4.6, 0, 224, 52.5, 4.4, 0];
   const MONSOON = [116.4, 19.6, 2, 0, 118.6, 22.2, 2, 0, 120.6, 24.8, 2, 0, 122.8, 27.6, 2, 0];
 
   const ang = (a, b) => 2 * asin(min(1, hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2)) / rad;
@@ -61,21 +61,23 @@ Tides.add(() => {
   function shots() {
     const { x0, x1, y0, y1, w, h } = box, cx = wide ? x0 + w * .5 : W * .5, cy = (y0 + y1) / 2, u = wide ? min(h, w * 1.05) : W, tall = min(1, h / 560 * 390 / W), top = y0 + (wide ? h * .06 : 40);
     const cap = (lo, la, R, t) => far(lo, la, R, cx, t + R), a = at, full = min(h * .46, w * .54), last = tops[beats.length - 1];
+    const t0 = wide ? y0 + h * .12 : max(head + 30, H * .47), r0 = wide ? full * 1.02 : min(W * .545, (H - t0) * .5);      /* 片頭：標題在上面，整顆地球在下面 */
     const s = wide ? min(w / (9.5 * rad), h / (8.4 * rad)) : min(w / (5.5 * rad), h / (7.4 * rad)), hz = y0 + h * .085, ty = y0 + h * .59;
     return [
-      [0, cap(206, -18, u * (wide ? 1.1 : 1.6), wide ? H * .5 : max(head + 30, H * .5))],
-      [a[1][0] - .005, cap(212, -13, u * (wide ? .66 : 1.05), top)],
-      [a[1][1], cap(162, -13, u * (wide ? .66 : 1.05), top)],
+      [0, far(186, 5, r0, cx + r0 * .035, t0 + r0)],
+      [a[0][1] * .5, far(187, 4, r0 * 1.02, cx + r0 * .035, t0 + r0 - 6)],
+      [a[1][0] - .005, cap(214, -7, u * (wide ? .66 : 1.05), top)],
+      [a[1][1], cap(162, -7, u * (wide ? .66 : 1.05), top)],
       [a[2][0] + .02, cap(134, -15, u * (wide ? .98 : 1.7), top)],
       [a[2][1], cap(130, -14, u * (wide ? .98 : 1.7), top)],
-      [a[3][0] + .03, cap(166, -7, u * (wide ? .66 : 1.02), top)],
-      [a[3][1] - .02, cap(216, -5, u * (wide ? .66 : 1.02), top)],
+      [a[3][0] + .025, cap(158, -3, u * (wide ? .66 : 1.02), top)],
+      [a[3][1] - .02, cap(219, 0, u * (wide ? .66 : 1.02), top)],
       [a[4][0] + .02, far(194, -3, full, cx, cy)],
       [a[4][1], far(190, -3, full, cx, cy)],
       [a[5][1], far(185, -1, full, cx, cy)],
       [mix(a[5][1], a[6][0], .55), far(134, 16, full * 1.9, cx, cy + full * .2)],
-      [a[6][0] + .02, near(121.9, 23.75, s, cx - (wide ? 0 : 4), ty, hz)],
-      [a[6][1], near(121.9, 23.75, s, cx - (wide ? 0 : 4), ty, hz)],
+      [a[6][0] + .02, near(122.15, 23.75, s, cx, ty, hz)],
+      [a[6][1], near(122.15, 23.75, s, cx, ty, hz)],
       [a[7][0] + .02, near(121, 23.9, s * .96, cx, ty, hz)],
       [a[7][1], near(121, 23.9, s * .96, cx, ty, hz)],
       [a[8][0] - .004, far(-24, 12, full * .92, cx, cy)],
@@ -98,7 +100,7 @@ Tides.add(() => {
 
   /* ---------- 地球 ---------- */
   const FRAG = `
-uniform vec3 C,X,Y,Z,A,L;uniform vec4 G;uniform vec3 Q;uniform float seen,fade;uniform sampler2D earth,tw,glow,deep;
+uniform vec3 C,X,Y,Z,A,L,Q;uniform vec4 G,E;uniform float seen,fade,sort,shine;uniform sampler2D earth,tw,glow,deep;
 const float PI=3.14159265,TAU=6.28318531;
 vec3 stars(vec3 d,float s){
   vec3 a=abs(d);vec2 u;float f;if(a.z>a.x&&a.z>a.y){u=d.xy/a.z;f=sign(d.z);}else if(a.x>a.y){u=d.yz/a.x;f=3.+sign(d.x)*.5;}else{u=d.xz/a.y;f=5.+sign(d.y)*.5;}
@@ -120,13 +122,14 @@ void main(){
       vec2 u=vec2(((a+PI)*57.29578-115.)/11.,((v-.5)*180.-19.)/10.);vec4 m=texture2D(tw,u);vec2 g=smoothstep(vec2(0.),vec2(.07),u)*smoothstep(vec2(1.),vec2(.93),u);float w=n.x<0.?g.x*g.y*seen:0.;
       land=mix(land,smoothstep(.5-Q.y,.5+Q.y,m.r),w);
       float day=smoothstep(-.45,.95,dot(n,L)),f=1.-clamp(-dot(n,d),0.,1.),s=max(dot(n,normalize(L-d)),0.),edge=land*(1.-land)*4.;
-      vec3 sea=vec3(.0010,.0034,.0092)+vec3(.0018,.0080,.0200)*shelf;sea=sea*(.35+1.1*day)+vec3(.50,.70,1.)*(.030*pow(s,60.)+.011*pow(s,10.));
+      vec3 sea=vec3(.0006,.0022,.0070)+vec3(.0010,.0062,.0180)*shelf;sea=sea*(.35+1.2*day)+vec3(.30,.60,1.)*shine*(.05*pow(s,40.)+.02*pow(s,10.));
       vec3 rock=vec3(.92,.98,1.08)*(.022+.034*smoothstep(0.,.8,lum))*(.30+1.05*day)*mix(1.,.45+1.5*m.g,w);
-      vec3 o=mix(sea,rock,land)+vec3(.50,.66,.82)*edge*.020*(.4+day);
+      vec3 to=n-E.xyz;float by=E.w*exp(-dot(to,to)*70.);      /* 正在往前長的那一端，照亮附近的海面和海岸 */
+      vec3 o=mix(sea,rock,land)+vec3(.50,.66,.82)*edge*(.020*(.4+day)+.16*by)+vec3(.10,.13,.17)*by*.30*mix(1.,.5,land);
       /* 水流的光映在海面上。a 通道是「這裡在整圈的哪裡」，和目前畫到哪裡相比，還沒到的地方不亮 */
-      vec4 r=texture2D(glow,vec2(atan(n.y,n.x)/TAU,v));vec2 F=n.z>.07?G.xy:G.zw;float lit=F.x*(1.-smoothstep(F.y-.012,F.y+.004,r.a));o+=r.rgb*r.rgb*lit*mix(1.,.22,land);
+      vec4 r=texture2D(glow,vec2(atan(n.y,n.x)/TAU,v));vec2 F=n.z>.07?G.xy:G.zw;float lit=F.x*(1.-smoothstep(F.y-.045,F.y,r.a));r.rgb*=r.rgb;o+=r.rgb*lit*mix(1.,.22,land)*mix(1.,.12+2.2*(max(r.r,r.b)-min(r.r,r.b))/(max(r.r,r.b)+.02),sort);
       vec4 t=texture2D(deep,vec2(atan(n.y,n.x)/TAU,v));o+=t.rgb*t.rgb*Q.x*(1.-smoothstep(Q.z-.03,Q.z+.01,t.a))*mix(1.,.10,land);
-      o+=vec3(.10,.32,.86)*pow(f,3.4)*(.03+.42*day)*smoothstep(1.,.86,f);
+      o+=vec3(.09,.30,.84)*pow(f,4.)*(.04+.46*day);
       c=mix(c,o,clamp(.5-alt/(px*far),0.,1.)*seen);
     }
   }
@@ -151,7 +154,7 @@ void main(){
   function halo(w, h, list) {
     const im = new ImageData(w, h), D = im.data, I = new Float32Array(w * h);
     for (const { b, rgb, gain, spread } of list) for (let k = 0; k < b.K; k++) {
-      const o = (b.n * b.K + k) * 3, x = b.P[o], y = b.P[o + 1], z = b.P[o + 2], la = asin(z) / rad, lo = Math.atan2(y, x) / rad, s = max(b.B[k] * spread, 500 / w), R = s * 2.6, col = rgb || tint(b.H[k]), g = gain * pow(1.6 / max(1.6, b.B[k]), .55);
+      const o = (b.n * b.K + k) * 3, x = b.P[o], y = b.P[o + 1], z = b.P[o + 2], la = asin(z) / rad, lo = Math.atan2(y, x) / rad, s = max(b.B[k] * spread, 500 / w), R = s * 2.6, col = rgb || tint(b.H[k]), g = gain * pow(1.3 / max(1.3, b.B[k]), .8);
       for (let j = max(0, floor((90 - la - R) / 180 * h)); j <= min(h - 1, (90 - la + R) / 180 * h); j++) { const q = 90 - (j + .5) / h * 180, m = cos(min(89, abs(q)) * rad); for (let i = floor((lo - R / m) / 360 * w); i <= (lo + R / m) / 360 * w; i++) { const u = ((i + .5) / w * 360 - lo) * m, e = g * exp(-(u * u + (q - la) ** 2) / (s * s)), a = j * w + ((i % w) + w) % w; if (e > I[a]) { I[a] = e; for (let c = 0; c < 3; c++) D[a * 4 + c] = min(255, col[c] * e); D[a * 4 + 3] = 255 * k / (b.K - 1) } } }
     }
     return im;
@@ -162,42 +165,44 @@ void main(){
   /* 光點的頭：先畫好的小光暈，一種顏色一個 */
   const dots = sheet(LEVEL * 48, 48); { const x = dots.getContext('2d'); for (let i = 0; i < LEVEL; i++) { const g = x.createRadialGradient(i * 48 + 24, 24, 0, i * 48 + 24, 24, 23), c = tint(i / 4 - 1); g.addColorStop(0, '#fff'); g.addColorStop(.13, '#fff'); g.addColorStop(.24, `rgba(${c},.75)`); g.addColorStop(.5, `rgba(${c},.18)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(i * 48, 0, 48, 48) } }
   const seenAt = (b, q) => b.V[q] > 0 && b.X[q] > -60 && b.X[q] < W + 60 && b.Y[q] > -60 && b.Y[q] < H + 60;
+  const lag = (b, i) => dice[i + 40] * b.K * .03;      /* 往前長的時候，每一條線的頭參差不齊 */
   /* 一束細線。to：畫到全程的哪裡（0–1）。同一小段的線顏色相同，合成一筆畫，省得多 */
-  function threads(c, b, a, { to = 1, lw = 1, col, ends = 0 } = {}) {
+  function threads(c, b, a, { to = 1, lw = 1, col, ends = 0, sort = 0 } = {}) {
     const { K, n, X, Y, H } = b, STEP = 6, last = to * (K - 1); c.lineWidth = lw * unitPx;
     for (let g = 0; g < 3; g++) for (let k0 = 0; k0 < min(last, K - 1); k0 += STEP) {
       let any = false; c.beginPath();
-      for (let i = g; i < n; i += 3) { const stop = to >= 1 ? K - 1 : min(last - (i * 7 % n) / n * K * .012, K - 1), o = i * K; let pen = false; for (let k = k0; k < min(k0 + STEP, stop); k++) { const q = o + k; if (!seenAt(b, q) || b.V[q + 1] <= 0) { pen = false; continue } if (!pen) { c.moveTo(X[q], Y[q]); pen = true } const t = min(1, stop - k); c.lineTo(mix(X[q], X[q + 1], t), mix(Y[q], Y[q + 1], t)); any = true } }
-      if (!any) continue; const m = min(K - 1, k0 + STEP / 2), e = ends ? ramp(m / K, 0, ends) * ramp(1 - m / K, 0, ends) : 1; c.strokeStyle = col || COL[level(H[m])]; c.globalAlpha = a * e; c.stroke();
+      for (let i = g; i < n; i += 3) { const stop = to >= 1 ? K - 1 : last - lag(b, i), o = i * K; let pen = false; for (let k = k0; k < min(k0 + STEP, stop); k++) { const q = o + k; if (!seenAt(b, q) || b.V[q + 1] <= 0) { pen = false; continue } if (!pen) { c.moveTo(X[q], Y[q]); pen = true } const t = min(1, stop - k); c.lineTo(mix(X[q], X[q + 1], t), mix(Y[q], Y[q + 1], t)); any = true } }
+      if (!any) continue; const m = min(K - 1, k0 + STEP / 2), e = ends ? ramp(m / K, 0, ends) * ramp(1 - m / K, 0, ends) : 1; c.strokeStyle = col || COL[level(H[m])]; c.globalAlpha = min(1, a * e * [1.35, .95, .7][g] * mix(1, .22 + 1.5 * H[m] * H[m], sort)); c.stroke();
     }
     c.globalAlpha = 1;
   }
   /* 水走了多久 → 在第 i 條線的哪裡 */
   let hx = 0, hy = 0, hk = 0; function spot(b, i, t) { const { T, K, X, Y, V } = b; if (b.loop) t = frac(t); else if (t < 0 || t > 1) return false; let a = 0, z = K - 1; while (z - a > 1) { const m = (a + z) >> 1; T[m] <= t ? a = m : z = m } const q = i * K + a; hk = a + clamp((t - T[a]) / (T[z] - T[a] || 1)); if (V[q] <= 0 || V[q + 1] <= 0) return false; const f = hk - a; hx = mix(X[q], X[q + 1], f); hy = mix(Y[q], Y[q + 1], f); return true }
-  const TAIL = 6, pts = new Float32Array(200 * TAIL * 2), lv = new Uint8Array(200), al = new Float32Array(200), ok = new Uint8Array(200);
+  const TAIL = 8, dice = Float32Array.from({ length: 200 }, (_, j) => frac(sin(j * 91.7 + 3.1) * 43758.5453)), pts = new Float32Array(200 * TAIL * 2), lv = new Uint8Array(200), al = new Float32Array(200), ok = new Uint8Array(200);
   /* 光點：m 顆，在全程的 [a, z] 這一段來回補上。尾巴的長度和流速成正比，看長短就知道快慢 */
-  function comets(c, b, clock, alpha, m, tail, { a = 0, z = 1, to = 1, size = 1, head = true, col } = {}) {
+  function comets(c, b, clock, alpha, m, tail, { a = 0, z = 1, to = 1, size = 1, sort = 0 } = {}) {
     if (alpha < .01) return; const whole = b.loop && z - a >= 1, span = z - a, len = tail / b.time, lim = to >= 1 ? 2 : tau(b, to);
     for (let j = 0; j < m; j++) {
-      const f = frac(j * .6180340 + clock / (b.time * span)), t = a + f * span, i = (j * 7 + 3) % b.n; al[j] = (whole ? 1 : ramp(f, 0, .12) * (1 - ramp(f, .86, 1))) * (t > lim ? 0 : 1); ok[j] = 0; if (al[j] < .01) continue;
-      for (let s = 0; s < TAIL; s++) { const g = t - len * (1 - s / (TAIL - 1)); if (!spot(b, i, whole ? g : max(a * .999, g))) { ok[j] = s === TAIL - 1 ? 0 : ok[j]; pts[(j * TAIL + s) * 2] = NaN; continue } pts[(j * TAIL + s) * 2] = hx; pts[(j * TAIL + s) * 2 + 1] = hy; ok[j] = 1 } if (Number.isNaN(pts[(j * TAIL + TAIL - 1) * 2])) ok[j] = 0; lv[j] = level(b.H[round(hk)]);
+      const f = frac(j * .6180340 + clock / (b.time * span)), t = a + f * span, i = floor(dice[j] * b.n); al[j] = (whole ? 1 : ramp(f, 0, .12) * (1 - ramp(f, .86, 1))) * (t > lim ? 0 : 1) * alpha; ok[j] = 0; if (al[j] < .02) continue;
+      for (let s = 0; s < TAIL; s++) { const g = t - len * (1 - s / (TAIL - 1)); if (!spot(b, i, whole ? g : max(a * .999, g))) { ok[j] = s === TAIL - 1 ? 0 : ok[j]; pts[(j * TAIL + s) * 2] = NaN; continue } pts[(j * TAIL + s) * 2] = hx; pts[(j * TAIL + s) * 2 + 1] = hy; ok[j] = 1 } if (Number.isNaN(pts[(j * TAIL + TAIL - 1) * 2])) ok[j] = 0; { const e = b.H[round(hk)]; lv[j] = level(e); al[j] *= mix(1, .15 + .85 * e * e, sort) }
     }
     c.lineCap = 'round';
-    for (let s = 0; s < TAIL - 1; s++) { const q = (s + 1) / (TAIL - 1); c.lineWidth = (.6 + 1.5 * q) * size * unitPx; for (let l = 0; l < LEVEL; l++) { let any = false; for (let j = 0; j < m; j++) { if (!ok[j] || lv[j] !== l || al[j] < .5) continue; const o = (j * TAIL + s) * 2; if (Number.isNaN(pts[o])) continue; if (!any) { c.beginPath(); any = true } c.moveTo(pts[o], pts[o + 1]); c.lineTo(pts[o + 2], pts[o + 3]) } if (any) { c.strokeStyle = col || COL[l]; c.globalAlpha = alpha * q * q * .85; c.stroke() } } }
-    if (head) for (let j = 0; j < m; j++) if (ok[j]) { const o = (j * TAIL + TAIL - 1) * 2, r = 7.5 * size * unitPx; c.globalAlpha = alpha * al[j]; c.drawImage(dots, lv[j] * 48, 0, 48, 48, pts[o] - r, pts[o + 1] - r, r * 2, r * 2) }
+    for (let s = 0; s < TAIL - 1; s++) { const q = (s + 1) / (TAIL - 1); c.lineWidth = (.5 + 1.35 * q) * size * unitPx; for (let l = 0; l < LEVEL; l++) { let top = 0; for (let j = 0; j < m; j++) { if (!ok[j] || lv[j] !== l) continue; const o = (j * TAIL + s) * 2; if (Number.isNaN(pts[o])) continue; if (!top) c.beginPath(); top = max(top, al[j]); c.moveTo(pts[o], pts[o + 1]); c.lineTo(pts[o + 2], pts[o + 3]) } if (top) { c.strokeStyle = COL[l]; c.globalAlpha = top * q * q * .85; c.stroke() } } }
+    for (let j = 0; j < m; j++) if (ok[j]) { const o = (j * TAIL + TAIL - 1) * 2, r = 6.2 * size * unitPx; c.globalAlpha = al[j]; c.drawImage(dots, lv[j] * 48, 0, 48, 48, pts[o] - r, pts[o + 1] - r, r * 2, r * 2) }
     c.globalAlpha = 1;
   }
+  /* 正在往前長的那一端：每條線的頭都亮著 */
+  function heads(c, b, a, to) { if (a < .01 || to <= 0 || to >= 1) return; for (let i = 0; i < b.n; i++) { const k = to * (b.K - 1) - lag(b, i); if (k <= 0) continue; const j = floor(k), q = i * b.K + j, t = k - j, r = 5 * unitPx; if (!seenAt(b, q)) continue; c.globalAlpha = a * .8; c.drawImage(dots, level(b.H[j]) * 48, 0, 48, 48, mix(b.X[q], b.X[q + 1], t) - r, mix(b.Y[q], b.Y[q + 1], t) - r, r * 2, r * 2) } c.globalAlpha = 1 }
   const vee = (c, x, y, an, q) => { c.moveTo(x - cos(an + .62) * q, y - sin(an + .62) * q); c.lineTo(x, y); c.lineTo(x - cos(an - .62) * q, y - sin(an - .62) * q) };
   /* 箭頭：停在幾個固定的位置附近，順著水流慢慢往前，淡出後再從後面補上。定格時也看得出方向 */
   function arrows(c, b, clock, alpha, slots, { to = 1, q = 6, drift = 5, i = b.n, line = 1.7, col = '#fff' } = {}) {
-    if (alpha < .01) return; slots.forEach((x, j) => { if (x > to - .01) return; const t0 = tau(b, x); for (const o of [0, .5]) {
-      const f = still.matches ? (o ? 0 : .5) : frac(clock / (drift * 2.2) + j * .37 + o), t = t0 + (f - .5) * drift / b.time, a = alpha * pow(sin(PI * f), .8); if (a < .03 || !spot(b, i, t - .5 / b.time)) continue; const x0 = hx, y0 = hy; if (!spot(b, i, t)) continue; const an = Math.atan2(hy - y0, hx - x0);
-      c.globalCompositeOperation = 'source-over'; c.beginPath(); vee(c, hx, hy, an, q * unitPx); c.lineWidth = (line + 2.6) * unitPx; c.strokeStyle = '#020a14'; c.globalAlpha = a * .75; c.stroke(); c.lineWidth = line * unitPx; c.strokeStyle = col; c.globalAlpha = a; c.stroke(); c.globalCompositeOperation = 'lighter' } }); c.globalAlpha = 1;
+    if (alpha < .01) return; slots.forEach((x, j) => { if (x > to - .01) return; const f = still.matches ? .5 : frac(clock / drift + j * .37), t = tau(b, x) + (f - .5) * drift / b.time, a = alpha * pow(sin(PI * f), .55); if (a < .03 || !spot(b, i, t - .3 / b.time)) return; const x0 = hx, y0 = hy; if (!spot(b, i, t)) return; const an = Math.atan2(hy - y0, hx - x0);
+      c.globalCompositeOperation = 'source-over'; c.beginPath(); vee(c, hx, hy, an, q * unitPx); c.lineWidth = (line + 2.6) * unitPx; c.strokeStyle = '#020a14'; c.globalAlpha = a * .75; c.stroke(); c.lineWidth = line * unitPx; c.strokeStyle = col; c.globalAlpha = a; c.stroke(); c.globalCompositeOperation = 'lighter' }); c.globalAlpha = 1;
   }
   /* 風：細細的白色短線，頭上有箭頭，飄在水面上方 */
   function wind(c, b, clock, alpha, m, tail) {
     if (alpha < .01) return; const len = tail / b.time; c.globalCompositeOperation = 'source-over'; c.strokeStyle = '#dfe9f4'; c.lineCap = c.lineJoin = 'round';
-    for (let j = 0; j < m; j++) { const f = still.matches ? frac(j * .618034 + .2) : frac(j * .618034 + clock / b.time), i = (j * 5 + 1) % b.n, a = alpha * pow(sin(PI * f), .7); if (a < .03 || !spot(b, i, f)) continue; const x = hx, y = hy; if (x < -40 || x > W + 40) continue; const g = max(.001, f - len); if (!spot(b, i, mix(f, g, .35))) continue; const an = Math.atan2(y - hy, x - hx), mx = hx, my = hy; if (!spot(b, i, g)) continue; c.lineWidth = 1.25 * unitPx; c.globalAlpha = a * .32; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke(); c.globalAlpha = a * .8; c.beginPath(); c.moveTo(mx, my); c.lineTo(x, y); vee(c, x, y, an, 4.6 * unitPx); c.stroke() }
+    for (let j = 0; j < m; j++) { const f = still.matches ? frac(j * .618034 + .2) : frac(j * .618034 + clock / b.time), i = (j * 5 + 1) % b.n, a = alpha * pow(sin(PI * f), .7); if (a < .03 || !spot(b, i, f)) continue; const x = hx, y = hy; if (x < -40 || x > W + 40) continue; const g = max(.001, f - len); if (!spot(b, i, mix(f, g, .35))) continue; const an = Math.atan2(y - hy, x - hx), mx = hx, my = hy; if (!spot(b, i, g)) continue; c.lineWidth = 1.4 * unitPx; c.globalAlpha = a * .36; c.beginPath(); c.moveTo(hx, hy); c.lineTo(mx, my); c.stroke(); c.globalAlpha = a * .95; c.beginPath(); c.moveTo(mx, my); c.lineTo(x, y); vee(c, x, y, an, 4.6 * unitPx); c.stroke() }
     c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
   }
   const curve = (c, v, pts, dash) => { c.beginPath(); let pen = false; for (const P of pts) { const [x, y, s] = shot(v, P); if (s <= 0) { pen = false; continue } pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true } c.setLineDash(dash || []); c.stroke(); c.setLineDash([]) };
@@ -212,28 +217,30 @@ void main(){
   function settle(dt) { for (const [k, e] of tagEls) { const g = goal[k] || 0, a = still.matches ? g : (now[k] ?? 0) + (g - (now[k] ?? 0)) * (1 - exp(-dt * 9)), b = abs(a - g) < .004 ? g : a; if (b !== now[k]) { now[k] = b; e.style.opacity = b.toFixed(3) } } }
 
   /* ---------- 整段的狀態 ---------- */
-  let g, B, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const cap = Tides.captions(el), tabs = $('.current-tabs'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
+  let g, B, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const cap = Tides.captions(el), tabs = $('.current-tabs'), veil = $('.current-veil'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
   const span = (p, a, b, w = .02) => ramp(p, a, a + w) * (1 - ramp(p, b - w, b));
   function build() {
-    B = { n: bundle(NORTH, 24, { loop: true, fine: .16 }), s: bundle(SOUTH, 18, { loop: true, step: 1.5 }), su: bundle(SUMMER, 9, { step: .25, speed: .55 }), wi: bundle(WINTER, 9, { step: .25, speed: .55 }), d: bundle(DEEP, 9, { step: 2, speed: .55, sway: .16 }), u: bundle(SHALLOW, 5, { step: 2, speed: .55, sway: .16 }), tr: bundle(TRADE, 7, { step: 3, lift: 1.03, speed: 3.2, skew: 0 }), we: bundle(WEST, 7, { step: 3, lift: 1.03, speed: 3.2, skew: 0 }), mo: bundle(MONSOON, 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0 }) };
+    B = { n: bundle(NORTH, 24, { loop: true, fine: .16 }), s: bundle(SOUTH, 18, { loop: true, step: 1.5 }), su: bundle(SUMMER, 9, { step: .25, speed: .55 }), wi: bundle(WINTER, 9, { step: .25, speed: .55 }), d: bundle(DEEP, 9, { step: 2, speed: .55, sway: .16 }), u: bundle(SHALLOW, 5, { step: 2, speed: .55, sway: .16 }), tr: bundle(TRADE, 7, { step: 3, lift: 1.03, speed: 3.2, skew: 0, sway: 0 }), we: bundle(WEST, 6, { step: 3, lift: 1.03, speed: 2.6, skew: 0, sway: 0 }), mo: bundle(MONSOON, 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0, sway: 0 }) };
     const n = B.n; B.leg = [8.4, 21, 28.6].map(c => leg(n, c)); B.kuro = [tau(n, leg(n, 7)), tau(n, leg(n, 23))]; B.home = [tau(n, leg(n, 9.4)), tau(n, leg(n, 15.6))];
-    B.nor = Object.assign(bundle([...MONSOON].reduce((o, v, i, a) => { if (i % 4 === 0) o.unshift(...a.slice(i, i + 4)); return o }, []), 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0 }));
+    B.nor = Object.assign(bundle([...MONSOON].reduce((o, v, i, a) => { if (i % 4 === 0) o.unshift(...a.slice(i, i + 4)); return o }, []), 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0, sway: 0 }));
     /* 黑潮每走一天是 86 公里，也就是地面上的 0.773 度。從鵝鑾鼻外海算起 */
     const K = n.K, C = k => [0, 1, 2].map(i => n.P[(n.n * K + k) * 3 + i]); let k = 0; while (n.T[k] < B.home[0] || C(k)[2] < sin(21.75 * rad)) k++; B.day = [k]; for (let d = 0; B.day.length < 6; k++) { d += ang(C(k), C(k + 1)); if (d >= .773 * B.day.length) B.day.push(k + 1) }
   }
   function state(p) {
-    const a = at, [l1, l2, l3] = B.leg;
+    const a = at, [l1, l2, l3] = B.leg, first = 1 - ramp(p, a[0][1] * .62, a[0][1] + .006);      /* 片頭先看到完整的一圈，接著從頭一段一段畫 */
     return {
-      p, grow: key(p, [a[1][0], 0], [a[1][1] - .012, l1], [a[2][0], l1], [a[2][1] - .02, l2], [a[3][0], l2], [mix(a[3][0], a[3][1], .5), l3], [mix(a[3][0], a[3][1], .56), l3], [a[3][1] - .012, 1]), south: key(p, [a[4][0] + .008, 0], [a[4][1] - .012, 1]),
-      n: 1 - .72 * ramp(p, a[7][1], a[8][0]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]), shallow: span(p, a[7][1] + .01, 2), deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] + .03, 1]),
-      trade: span(p, -.1, a[1][1] + .012), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .008, .014), season: span(p, a[7][0] - .004, a[7][1] + .01, .016), winter: ramp(p, mix(...a[7], .53), mix(...a[7], .6)), near: 0
+      p, first, grow: first > 0 ? 1 : key(p, [a[1][0], 0], [a[1][1] - .012, l1], [a[2][0], l1], [a[2][1] - .02, l2], [a[3][0], l2], [mix(a[3][0], a[3][1], .5), l3], [mix(a[3][0], a[3][1], .56), l3], [a[3][1] - .012, 1]), south: key(p, [a[4][0] + .008, 0], [a[4][1] - .012, 1]),
+      n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .02, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]), shallow: span(p, a[7][1] + .01, 2), deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] + .03, 1]),
+      trade: span(p, a[1][0] - .02, a[1][1] + .012), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .008, .014), season: span(p, a[7][0] - .004, a[7][1] + .01, .016), winter: ramp(p, mix(...a[7], .53), mix(...a[7], .6))
     };
   }
 
+  /* 往前長的那一端在哪裡、多亮 */
+  function tipOf(s) { const [b, x, a] = s.south > 0 && s.south < 1 && s.s > .5 ? [B.s, s.south, .6] : [B.n, s.grow, 1], k = (b.n * b.K + round(clamp(x) * (b.K - 1))) * 3; return [b.P[k], b.P[k + 1], b.P[k + 2], a * ramp(x, 0, .03) * (1 - ramp(x, .96, 1))] }
   function paintBase(s, v) {
     const c = bx; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round'; c.lineCap = 'butt';
-    const z = v.near; project(B.n, v, 1 - s.winter * s.season); if (s.grow > 0) { threads(c, B.n, mix(.17, .22, z) * s.n, { to: s.grow, lw: mix(.8, 1, z) }) }
-    if (s.s > .01) { project(B.s, v); threads(c, B.s, .17 * s.s, { to: s.south, lw: .8 }) }
+    const z = v.near; project(B.n, v, s.season * (1 - s.winter)); if (s.grow > 0) { threads(c, B.n, mix(.17, .22, z) * s.n, { to: s.grow, lw: mix(.8, 1, z), sort: s.sort }); heads(c, B.n, s.n, s.grow) }
+    if (s.s > .01) { project(B.s, v); threads(c, B.s, .17 * s.s, { to: s.south, lw: .8, sort: s.sort }); heads(c, B.s, s.s, s.south) }
     if (s.season > .01) { for (const [b, a] of [[B.su, 1 - s.winter], [B.wi, s.winter]]) if (a > .01) { project(b, v); threads(c, b, .22 * a * s.season, { ends: .22, lw: 1 }) } project(s.winter > .5 ? B.nor : B.mo, v) }
     if (s.deep > .01) { project(B.d, v); project(B.u, v); threads(c, B.d, .26 * s.deep, { to: s.sink, lw: 1.1, col: '#4c86ff' }); threads(c, B.u, .16 * s.deep * ramp(s.sink, .5, 1), { lw: .8, col: '#e8d2c0', ends: .05 }) }
     if (s.trade > .01) project(B.tr, v); if (s.west > .01) project(B.we, v);
@@ -242,22 +249,26 @@ void main(){
     const eq = span(s.p, a[4][0], a[5][1] + .01); if (eq > .01) { c.strokeStyle = '#b9c8d8'; c.lineWidth = unitPx; c.globalAlpha = .55 * eq; curve(c, v, Array.from({ length: 91 }, (_, i) => on(110 + i * 2, 0)), [1.5 * unitPx, 5 * unitPx]) }
     /* 轉的方向：北邊順鐘向，南邊反鐘向 */
     const turn = span(s.p, a[4][0] + .012, a[4][1] + .012); if (turn > .01) for (const [lo, la, d, r, on1] of [[184, 27.5, -1, 7.5, 1], [216, -28, 1, 10, ramp(s.south, .5, .9)]]) { c.strokeStyle = '#fff'; c.lineWidth = 1.7 * unitPx; c.globalAlpha = .9 * turn * on1; const o = on(lo, la), E = unit([-o[1], o[0], 0]), N = cross(o, E), P = Array.from({ length: 41 }, (_, i) => { const t = (d < 0 ? 210 : -30) * rad + d * i / 40 * 290 * rad; return unit(add(add(o, E, r * rad * cos(t) * 1.9), N, r * rad * sin(t))) }); curve(c, v, P); const [x, y, k] = shot(v, P[40]), [x0, y0] = shot(v, P[38]); if (k > 0) { c.beginPath(); vee(c, x, y, Math.atan2(y - y0, x - x0), 7 * unitPx); c.stroke() } }
-    /* 黑潮一天走多遠 */
-    if (s.day > .01) { const b = B.n, K = b.K; c.strokeStyle = '#fff'; c.lineWidth = 1.3 * unitPx; B.day.slice(0, 5).forEach((k, i) => { const q = b.n * K + k, e = (b.n - 1) * K + k, w = k, x = b.X[q], y = b.Y[q], X = b.X[e], Y = b.Y[e]; c.globalAlpha = .75 * s.day; c.beginPath(); c.moveTo(x + (X - x) * .72, y + (Y - y) * .72); c.lineTo(x + (X - x) * 1.35, y + (Y - y) * 1.35); c.stroke() }) }
+    /* 黑潮一天走多遠：一天一條線，白點跟著捲動往北漂 */
+    if (s.day > .01) {
+      const b = B.n, K = b.K, on2 = (l, k) => { const q = l * K + min(K - 2, floor(k)), t = k - floor(k); return [mix(b.X[q], b.X[q + 1], t), mix(b.Y[q], b.Y[q + 1], t)] }; c.strokeStyle = '#fff'; c.lineWidth = 1.1 * unitPx;
+      B.day.slice(0, 5).forEach((k, i) => { const [x, y] = on2(0, k), [X, Y] = on2(b.n - 1, k); c.globalAlpha = s.day * (s.trip >= i ? .8 : .3); c.beginPath(); c.moveTo(x, y); c.lineTo(X + (X - x) * .1, Y + (Y - y) * .1); c.stroke() });
+      const d = floor(s.trip), [x, y] = on2(b.n, mix(B.day[d], B.day[d + 1], s.trip - d)); c.fillStyle = '#fff'; c.globalAlpha = .22 * s.day; c.beginPath(); c.arc(x, y, 11 * unitPx, 0, 7); c.fill(); c.globalAlpha = s.day; c.beginPath(); c.arc(x, y, 4.5 * unitPx, 0, 7); c.fill();
+    }
     c.globalAlpha = 1;
   }
   function paintLive(s, v, t) {
     const c = lx, z = v.near, u = 1 / (v.S * rad), tail = 105 * unitPx * u; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineCap = c.lineJoin = 'round';
     if (s.grow > 0) {
       const m = wide ? 96 : 72, zoom = ramp(v.S / box.w, 1.2, 4);
-      comets(c, B.n, clock, .95 * s.n * (1 - z), m, tail * 1.25, { to: s.grow }); comets(c, B.n, clock, .95 * s.n * (1 - ramp(z, .5, 1)), 14, tail, { a: B.kuro[0], z: B.kuro[1], to: s.grow }); if (z > .3) comets(c, B.n, clock, .95 * ramp(z, .3, .9), 30, tail * .9, { a: B.home[0], z: B.home[1] });
+      comets(c, B.n, clock, .95 * s.n * (1 - z), m, tail * 2.2, { to: s.grow, sort: s.sort }); comets(c, B.n, clock, .95 * s.n * (1 - ramp(z, .5, 1)), 14, tail * 1.5, { a: B.kuro[0], z: B.kuro[1], to: s.grow }); if (z > .3) comets(c, B.n, clock, .95 * ramp(z, .3, .9), 30, tail * 1.7, { a: B.home[0], z: B.home[1] });
       const [l1, l2, l3] = B.leg; arrows(c, B.n, clock, s.n * (1 - z), [.05, l1 * .3, l1 * .55, l1 * .8, mix(l1, l2, .22), mix(l1, l2, .5), mix(l1, l2, .8), mix(l2, l3, .3), mix(l2, l3, .55), mix(l2, l3, .82), mix(l3, 1, .3), mix(l3, 1, .62)], { to: s.grow, drift: 60 * u * unitPx });
-      if (z > .4) arrows(c, B.n, clock, ramp(z, .4, 1), [B.day[0], B.day[2], B.day[4]].map(k => (k + (B.day[1] - B.day[0]) / 2) / (B.n.K - 1)), { q: 9, drift: 40 * u * unitPx, line: 2.2 });
+      if (z > .4) arrows(c, B.n, clock, ramp(z, .4, 1), [B.day[0], B.day[2], B.day[4]].map(k => (k + (B.day[1] - B.day[0]) / 2) / (B.n.K - 1)), { q: 9, drift: 40 * u * unitPx, line: 2.2, i: 5 });
     }
-    if (s.s > .01) { comets(c, B.s, clock, .95 * s.s, wide ? 60 : 44, tail * 1.25, { to: s.south }); arrows(c, B.s, clock, s.s, [.06, .17, .28, .4, .49, .6, .7, .8, .9].map(x => x), { to: s.south, drift: 60 * u * unitPx }) }
+    if (s.s > .01) { comets(c, B.s, clock, .95 * s.s, wide ? 60 : 44, tail * 2.2, { to: s.south, sort: s.sort }); arrows(c, B.s, clock, s.s, [.06, .17, .28, .4, .49, .6, .7, .8, .9].map(x => x), { to: s.south, drift: 60 * u * unitPx }) }
     if (s.season > .01) for (const [b, w, a] of [[B.su, B.mo, 1 - s.winter], [B.wi, B.nor, s.winter]]) if (a > .01) { comets(c, b, clock, .9 * a * s.season, 16, tail * .8, { size: .9 }); arrows(c, b, clock, a * s.season, [.36, .6], { q: 7, drift: 30 * u * unitPx }); wind(c, w, clock, .9 * a * s.season, 9, 70 * unitPx * u) }
     if (s.deep > .01) { comets(c, B.d, clock * .12, .8 * s.deep, 46, tail * 1.1, { to: s.sink, size: 1.1 }); arrows(c, B.d, clock * .12, .9 * s.deep, [.1, .22, .34, .46, .6, .74, .86, .95], { to: s.sink, drift: 60 * u * unitPx, col: '#cfdcff' }) }
-    if (s.trade > .01) wind(c, B.tr, clock, .85 * s.trade, wide ? 26 : 20, 60 * unitPx * u); if (s.west > .01) wind(c, B.we, clock, .85 * s.west, wide ? 26 : 20, 60 * unitPx * u);
+    if (s.trade > .01) wind(c, B.tr, clock, .9 * s.trade, wide ? 28 : 22, 140 * unitPx * u); if (s.west > .01) wind(c, B.we, clock, .9 * s.west, wide ? 24 : 18, 120 * unitPx * u);
   }
   function words(s, v) {
     const p = s.p, a = at, f = (i, d = 0) => span(p, a[i][0] + d, a[i][1] + .004, .016), lo = Math.atan2(v.C[1], v.C[0]) / rad, L = (lo + 360) % 360; placed = []; goal = {};
@@ -266,9 +277,9 @@ void main(){
     N('cw', 184, 27.5, f(4, .01)); N('ccw', 216, -28, f(4, .01) * ramp(s.south, .5, .9));
     N('nec', clamp(L, 150, 224), 5.5, max(f(1) * ramp(s.grow, l1 * .3, l1 * .6), 0)); N('tra', clamp(L + 8, 160, 224), 27, f(1));
     N('kur', 128.6, 22.4, f(2) * ramp(s.grow, mix(l1, l2, .3), mix(l1, l2, .6)), 0); N('tw', v.near > .5 ? 120.9 : 119.7, v.near > .5 ? 23.75 : 23.9, max(f(2), f(6), f(7)), v.near > .5 ? .5 : 1); N('jp', 138, 38.6, f(2), .5, 1); N('as', 111, 33, f(2));
-    N('npc', clamp(L, 165, 214), 33.5, f(3) * ramp(s.grow, mix(l2, l3, .3), mix(l2, l3, .6))); N('wes', clamp(L, 165, 214), 51.5, f(3) * s.west); N('cal', 227, 27, f(3) * ramp(s.grow, mix(l3, 1, .3), mix(l3, 1, .6)), 1); N('na', 252, 41, f(3));
-    const w = f(5); N('kur', 128.6, 22.4, w, 0); N('cal', 229, 27, w, 1); N('eac', 158.5, -29, w, 0); N('per', 277, -27, w, 1); N('eq', clamp(L, 150, 230), 0, max(f(4), w), .5, 1.2);
-    for (let i = 1; i < 5; i++) { const b = B.n, q = (b.n - 1) * b.K + B.day[i], c = b.n * b.K + B.day[i]; if (s.day > .01 && b.V[q] > 0) { const k = 'd' + i, [w, h] = size[k], x = b.X[c] + (b.X[q] - b.X[c]) * 1.35 + 7 * unitPx, y = b.Y[c] + (b.Y[q] - b.Y[c]) * 1.35 - h / 2; if (x + w < W - 4) { placed.push([x, y, x + w, y + h]); goal[k] = s.day; tagEls.get(k).style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)` } } }
+    N('npc', clamp(L, 165, 214), 33.5, f(3) * ramp(s.grow, mix(l2, l3, .3), mix(l2, l3, .6))); N('wes', clamp(L, 165, 214), 51.5, f(3) * s.west); N('cal', 227, 27, f(3) * ramp(s.grow, mix(l3, 1, .3), mix(l3, 1, .6)), 1); N('na', 244, 49, f(3));
+    const w = f(5); N('kur', 131, 24, w, 0); N('cal', 229, 27, w, 1); N('eac', 158.5, -29, w, 0); N('per', 277, -27, w, 1); N('eq', clamp(L, 150, 230), 0, max(f(4), w), .5, 1.2);
+    for (let i = 1; i < 5; i++) { const b = B.n, q = (b.n - 1) * b.K + B.day[i], c = b.n * b.K + B.day[i]; if (s.day > .01 && b.V[q] > 0) { const k = 'd' + i, [w, h] = size[k], x = b.X[c] + (b.X[q] - b.X[c]) * 1.2 + 7 * unitPx, y = b.Y[c] + (b.Y[q] - b.Y[c]) * 1.2 - h / 2; if (x + w < W - 4) { placed.push([x, y, x + w, y + h]); goal[k] = s.day * (s.trip >= i ? 1 : .45); tagEls.get(k).style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)` } } }
     N('cape', 120.84, 21.9, s.day, .5, 0, 0, 6); N('kur2', 123.6, 23.2, f(7), 0); N('scs', 118.9, 22.3, s.season * (1 - s.winter), .5); N('ccc', 119.2, 24.9, s.season * s.winter, .5); N('swm', 117.6, 23.4, s.season * (1 - s.winter)); N('nem', 119, 26.4, s.season * s.winter);
     const d = s.deep * (1 - ramp(p, .965, .985)); N('nad', -30, 63, d, .5, 1, 0, -8); N('aad', -40, -66, d, .5, 0, 0, 8); N('dw', -22, 0, d, 0, .5, 10);
   }
@@ -286,10 +297,10 @@ void main(){
       if (lit && seen < 1) { seen = still.matches ? 1 : min(1, seen + dt * 1.2); was = -1 }
       const s = state(p), v = view(p), moved = p !== was; clock = still.matches ? 7 : clock + dt * 92 * unitPx / (v.S * rad);
       if (moved) {
-        was = p; paintBase(s, v); const lx = mix(-.55, .30, v.near), ly = mix(.62, .50, v.near), lz = mix(-.62, .55, v.near), M = unit(add(add(v.X.map(q => q * lx), v.Y, ly), v.F, lz));
+        was = p; paintBase(s, v); const lx = mix(-.55, .52, v.near), ly = mix(.62, .52, v.near), lz = mix(-.62, .62, v.near), M = unit(add(add(v.X.map(q => q * lx), v.Y, ly), v.F, lz));
         g.fit(); const texel = v.S * rad / 93 * (g.w ? $('canvas').width / g.w : 1);
-        g.set({ C: v.C, X: v.X, Y: v.Y, Z: v.F, A: [v.x / H, 1 - v.y / H, v.f / H], L: M, G: [s.grow > 0 ? s.n : 0, s.grow >= 1 ? 1.1 : s.grow, s.s, s.south >= 1 ? 1.1 : s.south], Q: [s.deep, clamp(.5 / max(texel, 1), .06, .5), s.sink >= 1 ? 1.1 : s.sink], seen, fade: ramp(p, -.02, .012) * (1 - .6 * ramp(p, .975, 1)) }).draw(t, dt);
-        const m = s.season; tabs.style.opacity = m.toFixed(3); tabs.style.visibility = m < .01 ? 'hidden' : 'visible'; thumb.style.transform = `translateX(${(s.winter * 100).toFixed(1)}%)`; btn.forEach((b, i) => (s.winter > .5) === !!i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); words(s, v);
+        g.set({ C: v.C, X: v.X, Y: v.Y, Z: v.F, A: [v.x / H, 1 - v.y / H, v.f / H], L: M, G: [s.grow > 0 ? s.n * mix(1, .42, v.near) : 0, s.grow >= 1 ? 1.1 : s.grow, s.s, s.south >= 1 ? 1.1 : s.south], Q: [s.deep, clamp(.5 / max(texel, 1), .06, .5), s.sink >= 1 ? 1.1 : s.sink], seen, sort: s.sort, shine: v.near, E: [...tipOf(s)], fade: 1 - .6 * ramp(p, .975, 1) }).draw(t, dt);
+        veil.style.opacity = wide ? 1 : ramp(p, .04, .1).toFixed(3); const m = s.season; tabs.style.opacity = m.toFixed(3); tabs.style.visibility = m < .01 ? 'hidden' : 'visible'; thumb.style.transform = `translateX(${(s.winter * 100).toFixed(1)}%)`; btn.forEach((b, i) => (s.winter > .5) === !!i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); words(s, v);
       }
       settle(dt); paintLive(s, v, t);
     }
