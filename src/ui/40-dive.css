@@ -1,0 +1,55 @@
+/* 下潛：水由 40-dive.js 的著色器畫；這裡排深度計、水溫、剖面圖和字幕。
+   --dive-x、--dive-r 是儀器那一欄的左、右邊界：手機占滿整個寬度，寬螢幕讓到右邊，左邊留給字幕和月光 */
+.dive{--bg:#01050a;--dive-x:var(--gut);--dive-r:var(--gut);background:#000}
+.dive .beat p:not(.d,.eyebrow){color:#b9c6d2;word-break:keep-all}                    /* 只在標點後面換行，一句一行比較好讀 */
+.dive .beat span{white-space:nowrap}
+.dive-gauge{position:absolute;left:var(--dive-x);right:var(--dive-r);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:baseline;margin:0;color:#fff;opacity:0;visibility:hidden;will-change:opacity}
+.dive-gauge b{font-size:clamp(3rem,min(19vw,10.5vh),9.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.dive-gauge i{font:600 clamp(.95rem,.8rem + .7vw,1.4rem)/1 var(--sans);color:#c6d2dd;margin-left:.4em}
+.dive-gauge em{margin-left:auto;font-style:normal;font-weight:700;font-size:clamp(1.6rem,7.6vw,3rem);line-height:1;letter-spacing:-.03em}
+.dive-gauge small{font-size:.6em;font-weight:600;letter-spacing:0;margin-left:.08em}
+.dive-chart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.dive-chart text{font:600 .78rem/1 var(--sans);fill:#aebbc7;dominant-baseline:central}
+.dive-chart text.d{font:700 .95rem/1 var(--display);fill:#fff}
+.dive-ticks path{stroke:#dcebfa;stroke-opacity:.34;fill:none}.dive-ticks .dive-sunk{stroke-opacity:.8}
+.dive-cut{stroke:#dcebfa;stroke-opacity:.6;stroke-dasharray:3 4;fill:none}
+.dive-line,.dive-halo,.dive-others path{fill:none;stroke:url(#dive-heat);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.dive-halo{stroke-width:15;stroke-opacity:.09}.dive-near{stroke-width:8;stroke-opacity:.15}
+.dive-others path{stroke-width:1.3;stroke-opacity:.42}
+.dive-spans path{stroke:#fff;stroke-width:2;stroke-linecap:round;fill:none}
+.dive-names text:not(.d){font-size:.74rem}
+.dive-read{stroke:#dcebfa;stroke-opacity:.45;fill:none}
+.dive-dot{fill:#fff}
+.dive-note{position:absolute;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);margin:0;font:400 .75rem/1.4 var(--sans);color:#8894a0;white-space:nowrap}.js .dive-note{opacity:0}
+/* 換緯度 */
+.dive-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:25rem;margin-top:1rem;padding:3px;border-radius:99rem;background:rgba(200,222,245,.13)}
+.dive-tabs button{position:relative;border:0;background:none;min-height:2.75rem;padding:0;font:600 .95rem/1 var(--sans);color:#c6d2dd;border-radius:99rem;-webkit-tap-highlight-color:transparent;transition:color .25s}
+.dive-tabs button[aria-checked=true]{color:#05080b;font-weight:700}
+.dive-tabs button:focus-visible{border-radius:99rem;outline-offset:1px}
+.dive-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:99rem;background:#f3f6f9;transition:transform .45s var(--ease)}
+.dive-says{display:grid}
+.js .dive-says p{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .35s}.js .dive-says p.on{visibility:visible;opacity:1}.js .dive-says b{display:none}
+/* 結尾的連結，和潮汐那一段同一種排法 */
+.dive-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
+.dive-end li{border-top:1px solid var(--hair)}
+.dive-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
+.dive-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.dive-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--tide)}
+@media (max-height:44rem) and (max-width:59.99rem){.dive-end>p{display:none}.dive-end ul{margin-top:.8rem}}
+@media (min-aspect-ratio:11/10) and (min-width:40rem){
+ .dive{--dive-x:50%;--dive-r:max(var(--gut),50% - 41rem)}
+ .dive .beat{max-width:min(31rem,50% - var(--gut) - 1.5rem)}
+}
+@media (min-width:60rem){.dive-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (min-width:60rem){
+ .dive-chart text{font-size:.95rem}.dive-chart text.d{font-size:1.2rem}.dive-names text:not(.d){font-size:.95rem}.dive-line{stroke-width:3.6}
+}
+/* 沒有 WebGL：一張很長的漸層跟著深度往上走 */
+.dive-still{position:absolute;inset:0;overflow:hidden}
+.dive-still i{position:absolute;left:0;right:0;top:0;height:100%;background:radial-gradient(46% 13% at 62% 3%,rgba(150,226,240,.55),rgba(70,170,200,.16) 55%,rgba(70,170,200,0)),linear-gradient(#073747,#052438 20%,#03111e 46%,#010509 78%)}
+.js .dive-still i{height:420%}
+/* 沒有 JavaScript：畫好的圖和一段一段的字 */
+.nojs .dive-gauge,.nojs .dive-tabs{display:none}
+.nojs .dive-note{position:relative;left:0;bottom:0;margin:2.2rem var(--gut) 0;white-space:normal}
+.nojs .dive-chart{position:relative;width:min(100% - 2*var(--gut),25rem);height:auto;margin:0 auto}
+@media (min-width:60rem){.nojs .dive .beat,.nojs .dive .dive-note{margin-left:max(var(--gut),50% - 38rem + var(--gut))}.nojs .dive-chart{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:34rem}.nojs .dive-chart text{font-size:.78rem}.nojs .dive-chart text.d{font-size:.95rem}.nojs .dive-names text:not(.d){font-size:.74rem}.nojs .dive-line{stroke-width:3}}
