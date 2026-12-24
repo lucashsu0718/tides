@@ -52,3 +52,6 @@
 .no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
 .nojs .enso-still{width:min(100%,36rem);margin:auto}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.no-gl .enso-still{height:calc(100svh - var(--bar-h) - 3rem)}}
+/* 地形算好以前先不要露出來，免得看到還沒長好的方塊 */
+.enso>.pin>canvas{transition:opacity .7s var(--ease)}.enso-wait>.pin>canvas{opacity:0}
+@media (prefers-reduced-motion:reduce){.enso>.pin>canvas{transition:none}}

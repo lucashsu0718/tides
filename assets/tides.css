@@ -348,6 +348,9 @@ body:not(.at-home) #barGo{display:none}
 .no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
 .nojs .enso-still{width:min(100%,36rem);margin:auto}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.no-gl .enso-still{height:calc(100svh - var(--bar-h) - 3rem)}}
+/* 地形算好以前先不要露出來，免得看到還沒長好的方塊 */
+.enso>.pin>canvas{transition:opacity .7s var(--ease)}.enso-wait>.pin>canvas{opacity:0}
+@media (prefers-reduced-motion:reduce){.enso>.pin>canvas{transition:none}}
 /* 靠近看、比一比：四個地方、三種年份。文字只有一份，寫在 55-ensolab.html 的四張表；沒有 JavaScript 時直接看三張地圖和四張表 */
 /* 年份的顏色：聖嬰暖、反聖嬰冷。--ensolab-h 是寫字用的，小字也要看得清楚，所以往文字的顏色靠一點 */
 .ensolab [data-y="0"]{--ensolab-c:var(--fg);--ensolab-h:var(--fg)}

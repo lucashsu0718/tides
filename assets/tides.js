@@ -724,7 +724,7 @@ void main(){
     live: true,
     start() {
       g = Tides.stage(el, FRAG, { alpha: true, pixels: innerWidth > 900 ? 2.2e6 : 1.3e6 }); if (!g) return; g.onload = () => { drawn = 0; me.redraw() }; tone(); light(); fit(); document.fonts.ready.then(() => { G.iw = 0; me.redraw() });
-      terrain().then(q => { soil = true; g.texture('land', q); return cloud() }).then(q => { mist = q; tone(); drawn = 0; me.redraw() });
+      el.classList.add('enso-wait'); terrain().then(q => { soil = true; g.texture('land', q); el.classList.remove('enso-wait'); return cloud() }).then(q => { mist = q; tone(); drawn = 0; me.redraw() });
     },
     rest() { if (g) light() },                        /* 一口氣跳過去的時候，燈也要記得開 */
     frame(p, t, dt) {
