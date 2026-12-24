@@ -11,6 +11,7 @@
 .current-tags .current-wind{color:#c9d6e3;font-size:.78rem}
 .current-tags .current-hot{color:#ffb27d}.current-tags .current-cool{color:#92ceff}.current-tags .current-deep{color:#a9c1ff}
 .current .beat b.current-hot{color:var(--hot)}.current .beat b.current-cool{color:var(--cool)}
+.current .beat:not(.top){bottom:clamp(4rem,8vh,5.5rem)}      /* 下面有一行說明，字幕滑進來的時候不要壓到 */
 .current .beat p{word-break:keep-all}.current .beat p span{white-space:nowrap}                    /* 只在標點後面和 <wbr> 換行 */
 .current .beat .current-day{margin:0 0 .9rem;color:var(--fg)}
 .current .beat .current-day b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(3.6rem,2.2rem + 6.4vw,6.4rem);line-height:1.02;letter-spacing:-.035em;padding-bottom:.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -30,7 +31,7 @@
 .current .safe>.current-note{position:absolute;margin:0;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);font:400 .75rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
 @media (min-width:60rem){.current .beat{max-width:min(34rem,42vw)}.current-tags b{font-size:1rem}.current-tags .current-land,.current-tags .current-wind{font-size:.92rem}.current .safe>.current-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
 /* 手機橫放：矮，字幕窄一點、小一點 */
-@media (max-height:30rem) and (orientation:landscape){.current .beat{max-width:min(23rem,46vw);bottom:1.9rem}.current .beat h2,.current .beat h3{font-size:1.6rem}.current .beat p:not(.eyebrow){font-size:.95rem;line-height:1.45}.current .beat .current-day b{font-size:2.6rem}.current-end ul{margin-top:.5rem}.current .current-note{display:none}}
+@media (max-height:30rem) and (orientation:landscape){.current .beat{max-width:min(23rem,46vw)}.current .beat:not(.top){bottom:1.9rem}.current .beat h2,.current .beat h3{font-size:1.6rem}.current .beat p:not(.eyebrow){font-size:.95rem;line-height:1.45}.current .beat .current-day b{font-size:2.6rem}.current-end ul{margin-top:.5rem}.current .current-note{display:none}}
 /* 沒有 WebGL：靜態的地球放在字幕讓出來的地方，字幕照樣跟著捲動換。沒有 JavaScript：圖在上面，字幕一段一段排下來 */
 .current-still text{font:600 13px/1 var(--sans);fill:#eef3f8;paint-order:stroke;stroke:#030a14;stroke-opacity:.75;stroke-width:3px;stroke-linejoin:round}
 .current-still .current-hot{fill:#ffb27d}.current-still .current-cool{fill:#92ceff}.current-still .current-land{fill:#a3b0bd}
