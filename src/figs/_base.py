@@ -9,6 +9,7 @@ from ._draw import moon as moon_phase
 
 SEA = 'var(--sea)'; W1 = 'var(--w1)'; W2 = 'var(--w2)'; W3 = 'var(--w3)'      # 主題色；淺、中、深的水
 WARM = 'var(--warm)'; COLD = 'var(--cold)'; SAND = 'var(--sand)'; LAND = 'var(--land)'
+HOT = 'var(--warmsea)'      # 大片的暖水：日間和 WARM 一樣，夜間暗一點，上面的字才看得清楚（定義在 90-read.css）
 MAP = json.loads((Path(__file__).parent / 'map.json').read_text('utf8'))
 
 

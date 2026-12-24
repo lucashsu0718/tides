@@ -63,4 +63,3 @@
 }
 @media (prefers-reduced-motion:reduce){.sim button{transition:none!important;transform:none!important}}
 @media (forced-colors:active){.sim,.sim .quiz,.sim :is(.chips button,.play,.go){border:1px solid}.sim .sl input{forced-color-adjust:none}.sim .chips button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}.sim .quiz b::before{forced-color-adjust:none}}
-@media print{.sim{break-inside:avoid;box-shadow:none;border:1px solid #bbb}.sim .ctl>*{display:none}}

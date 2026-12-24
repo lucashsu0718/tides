@@ -81,7 +81,7 @@ SIM.twcurrent = function (el, o) {
     if (m === 'summer') s += lb(122.95, 23.1, '黑潮', wm) + lb(118.35, 22.95, '南海海流', wm);
     if (m === 'winter') s += lb(122.65, 23.1, '黑潮', wm) + lb(120.75, 26.0, '中國沿岸流', cd, 'start') + lb(118.95, 21.55, '黑潮支流', wm);
     if (tide()) { const nz = Math.abs(f) < .25 ? '轉流，水幾乎不動' : (m === 'flood') === f > 0 ? '漲潮：往中部流進來' : '退潮：往兩端流出去'; s += lb(122.55, 23.6, nz.split('：')[0].split('，')[0], 'sea') + lb(122.55, 23.32, nz.split(/[：，]/)[1], 'sea') }
-    else { const a = m === 'summer'; s += a ? G.A(26, 92, 74, 44, V('eq'), 3.4, '7 4', 12) : G.A(74, 44, 26, 92, V('eq'), 3.4, '7 4', 12); s += G.T(56, 112, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'middle', 1, V('land')) }
+    else { const a = m === 'summer'; s += a ? G.A(20, 88, 62, 46, V('eq'), 3.4, '7 4', 12) : G.A(62, 46, 20, 88, V('eq'), 3.4, '7 4', 12); s += G.T(8, 24, a ? '西南季風' : '東北季風', V('eq'), 13.5, 'start', 1, V('land')) }
     /* 漂流瓶 */
     const p0 = PT[from].slice(1), z = trk ? trk[trk.length - 1] : p0; if (trk) s += G.P(trk.map(q => [X(q[0]), Y(q[1])]), V('ink'), 1.6, '3 3');
     s += G.C(X(p0[0]), Y(p0[1]), 3.4, V('paper'), V('ink'), 1.6) + G.C(X(z[0]), Y(z[1]), 6, V('sun'), V('ink'), 1.8) + '</g>';
@@ -90,7 +90,7 @@ SIM.twcurrent = function (el, o) {
       const zz = a => { const mid = MID(); return [c[0] + (a[0] - mid[0]) * 111.3 * Co(24) * q, c[1] - (a[1] - mid[1]) * 110.6 * q] }; if (trk) s += G.P(trk.map(zz), V('ink'), 1.6, '3 3'); const e = zz(z), g = zz(p0); s += G.C(g[0], g[1], 3, V('paper'), V('ink'), 1.4) + G.C(e[0], e[1], 5.4, V('sun'), V('ink'), 1.6) + '</g>' + G.L(31, 86, 31 + 10 * q, 86, V('ink'), 1.6) + G.T(52, 81, '10 公里', V('ink'), 11.5) + G.T(52, 114, '瓶子放大圖', V('ink'), 12, 'middle', 0, V('land')) }
     st.innerHTML = svgWrap(W, Math.floor(H), s, `臺灣附近${NAME[m]}的方向與漂流瓶位置`);
     const say = {summer: '<b>夏季</b>：東側黑潮往北，西側海峽也往北，四周<b>都往北流</b>。', winter: '<b>冬季</b>：東側黑潮照樣往北；西側有中國沿岸流<b>往南</b>，黑潮支流到澎湖附近就被擋下。', flood: '<b>漲潮</b>：水從海峽<b>南北兩端流進來</b>，在臺中外海會合。', ebb: '<b>退潮</b>：水從中部往<b>南北兩端流出去</b>。', slack: '<b>轉流</b>：漲潮和退潮交替，水幾乎不動。'}[!tide() ? m : Math.abs(factor()) < .25 ? 'slack' : (m === 'flood') === factor() > 0 ? 'flood' : 'ebb'];
-    const d = trk ? km(p0, z) : 0; rd.innerHTML = say + '<br>' + (!trk ? `按「播放」，看從${PT[from][0]}丟下的瓶子漂去哪裡。` : tide() ? `第 ${t.toFixed(1)} 小時，瓶子離出發點 ${d.toFixed(1)} 公里。${weak() ? '這裡離海峽較遠，潮流很弱，瓶子幾乎不動。' : t > PER * .95 ? '漲退潮一來一回，瓶子又<b>回到附近</b>。潮流不會一直帶著東西往前走。' : ''}` : `第 ${(t / 24).toFixed(1)} 天，瓶子漂了約 ${Math.round(d)} 公里，在出發點的${d < 5 ? '附近' : '<b>' + dirN(p0, z) + '方</b>'}。${stop}`);
+    const d = trk ? km(p0, z) : 0; rd.innerHTML = `<p>${say}</p><p>` + (!trk ? `按「播放」，看從${PT[from][0]}丟下的瓶子漂去哪裡。` : tide() ? `第 ${t.toFixed(1)} 小時，瓶子離出發點 ${d.toFixed(1)} 公里。${weak() ? '這裡離海峽較遠，潮流很弱，瓶子幾乎不動。' : t > PER * .95 ? '漲退潮一來一回，瓶子又<b>回到附近</b>。潮流不會一直帶著東西往前走。' : ''}` : `第 ${(t / 24).toFixed(1)} 天，瓶子漂了約 ${Math.round(d)} 公里，在出發點的${d < 5 ? '附近' : '<b>' + dirN(p0, z) + '方</b>'}。${stop}`) + '</p>';
   }
   let midC = null; const MID = () => { const key = m + from; if (midC && midC[0] === key) return midC[1]; let p = PT[from].slice(1), lo = [...p], hi = [...p]; for (let h = 0; h < PER; h += .1) { p = step(m, p[0], p[1], .1, Math.cos(2 * Math.PI * h / PER)); for (const i of [0, 1]) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]) } } midC = [key, [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]]; return midC[1] };
   const reset = () => { t = 0; trk = null; stop = ''; P = []; pb && pb.stop(); draw() }; let pb;

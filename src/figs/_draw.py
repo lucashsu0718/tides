@@ -31,10 +31,10 @@ def P(pts,c=INK,w=1.8,f='none',d=None,close=False,o=None,cap='round'):
     st=f' stroke="{c}" stroke-width="{w}" stroke-linecap="{cap}" stroke-linejoin="round"' if c else ''
     return f'<path d="{q}" fill="{f}"{st}{f" stroke-dasharray=\"{d}\"" if d else ""}{f" opacity=\"{o}\"" if o else ""}/>'
 def PA(pts,c=INK,w=1.8,d=None,s=8):
-    (x1,y1),(x2,y2)=pts[-2],pts[-1]
-    i=len(pts)-2
-    while i>0 and math.hypot(pts[i][0]-x2,pts[i][1]-y2)<s*.6: i-=1
-    a=atan2(y2-pts[i][1],x2-pts[i][0]); return P(pts,c,w,d=d,cap='butt' if d else 'round')+head(x2+1.5*cos(a),y2+1.5*sin(a),a,c,s)
+    """折線加箭頭。線停在箭頭裡面，粗線的圓頭才不會從箭尖凸出來"""
+    x2,y2=pts[-1]; i=len(pts)-2
+    while i>0 and math.hypot(pts[i][0]-x2,pts[i][1]-y2)<s*.75: i-=1
+    a=atan2(y2-pts[i][1],x2-pts[i][0]); return P([*pts[:i+1],(x2-s*.7*cos(a),y2-s*.7*sin(a))],c,w,d=d,cap='butt' if d else 'round')+head(x2+1.5*cos(a),y2+1.5*sin(a),a,c,s)
 def arc(cx,cy,r,a0,a1,k=40):
     """angles in degrees, counter-clockwise from +x, y up"""
     return [(cx+r*cos(R(a0+(a1-a0)*i/k)),cy-r*sin(R(a0+(a1-a0)*i/k))) for i in range(k+1)]

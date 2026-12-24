@@ -102,8 +102,9 @@ F['sa_water'] = (f_water, '鹽沒有變，變的是水。海水總重從 1000 �
 def f_world():
     g = Geo('world', (-100, -65, 260, 75), 0, 0, 420, 1.28); s = g.draw()
     for la in (30, 0, -30): y = g(0, la)[1]; s += L(0, y, 420, y, INK2, .9, None if la == 0 else '3 4', .8)
-    def spot(lo, la, a, b, t, c, tx=0, ty=0):
-        x, y = g(lo, la); return f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{a}" ry="{b}" fill="{c}" opacity=".32"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="{a}" ry="{b}" fill="none" stroke="{c}" stroke-width="1.5"/>' + T(x + tx, y + 5 + ty, t, INK, 14, 'middle', True, W1)
+    def spot(lo, la, a, b, t, c):      # 橘色圈都在大洋中央，先用海的顏色蓋住緯線，數字後面才乾淨
+        x, y = g(lo, la); e = lambda q: f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{a}" ry="{b}" {q}/>'
+        return (e(f'fill="{W1}"') if c == WARM else '') + e(f'fill="{c}" opacity=".32"') + e(f'fill="none" stroke="{c}" stroke-width="1.5"') + T(x, y + 5, t, INK, 14, 'middle', True)
     s += spot(-41, 25, 24, 12, '37', WARM) + spot(-20, -16, 19, 11, '37', WARM) + spot(184, 26, 34, 9, '35', WARM) + spot(236, -18, 26, 10, '36', WARM) + spot(85, -31, 24, 8, '36', WARM)
     s += spot(191, 52, 34, 8, '33', COLD) + spot(89, 15, 8, 8, '', COLD)
     x, y = g(120, -55); s += T(x, y + 5, '南冰洋 34', INK, 13, 'middle', True, W1)
@@ -119,7 +120,7 @@ F['sa_world'] = (f_world, '海面鹽度高低中心的位置（單位 ‰，示�
 def f_ew():
     g = Geo('pacific', (112, 4, 248, 58), 0, 0, 420); s = g.draw(); y30 = g(0, 30)[1]
     s += L(0, y30, 420, y30, INK2, 1, '4 4')
-    x, y = g(182, 24); s += f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="92" ry="25" fill="{WARM}" opacity=".25"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="92" ry="25" fill="none" stroke="{WARM}" stroke-width="1.6"/>' + T(x, y - 1, '中央最高，35 以上', INK, 14, 'middle', True, W1) + T(x, y + 16, '高壓籠罩、離河口遠', INK, 12, 'middle', False, W1)
+    x, y = g(182, 24); s += f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="92" ry="25" fill="{WARM}" opacity=".25"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="92" ry="25" fill="none" stroke="{WARM}" stroke-width="1.6"/>' + T(x, y - 1, '中央最高，35 以上', INK, 14, 'middle', True) + T(x, y + 16, '高壓籠罩、離河口遠', INK, 12)
     s += flow(g.path([(134, 12), (126, 16), (123.5, 22), (127, 28), (135, 32.5), (146, 36)]), WARM, 3.4, 12) + flow(g.path([(229, 48), (233, 41), (237, 34), (241, 27), (238, 20)]), COLD, 3.4, 12)
     s += T(g(150, 0)[0], g(0, 43)[1], '西側　黑潮', WARM, 14, 'start', True, W1) + T(g(150, 0)[0], g(0, 43)[1] + 17, '來自低緯，約 34.5', INK, 12.5, 'start', False, W1)
     s += T(g(227, 0)[0] - 6, g(0, 43)[1], '東側　加州海流', COLD, 14, 'end', True, W1) + T(g(227, 0)[0] - 6, g(0, 43)[1] + 17, '來自高緯，約 33.5', INK, 12.5, 'end', False, W1)
@@ -136,11 +137,11 @@ def f_depth():
     c = Chart(66, 48, 396, 350, (33, 35.6), (2500, 0)); s = f'<rect x="66" y="48" width="330" height="302" fill="{W1}" opacity=".6"/><rect x="66" y="48" width="330" height="{n(c.y(600) - 48)}" fill="{SUN}" opacity=".13"/>'
     s += c.axes([(33, '33'), (34, '34'), (35, '35')], [(0, '0'), (500, '500'), (1000, '1000'), (1500, '1500'), (2000, '2000'), (2500, '2500')], '鹽度（‰）', '深度（公尺）', True)
     s += P(smooth(c.pts(PF['high'])), COLD, 2.8, 'none', '9 4 2 4', cap='butt') + P(smooth(c.pts(PF['low'])), WARM, 2.8, 'none', '7 5', cap='butt') + P(smooth(c.pts(PF['mid'])), EQ, 3)
-    s += T(c.x(33.24), c.y(330), '高緯', COLD, 15, 'middle', True, PAPER) + T(c.x(33.24), c.y(330) + 17, '表層最淡', INK, 12.5, 'middle', False, W1)
-    s += T(c.x(34.52), c.y(150), '低緯', WARM, 15, 'middle', True, W1)
-    s += T(c.x(35.3), c.y(340), '中緯', EQ, 15, 'middle', True, W1) + T(c.x(35.3), c.y(340) + 17, '表層最鹹', INK, 12.5, 'middle', False, W1)
-    s += T(c.x(35.55), c.y(760), '上面約 600 公尺', INK, 12.5, 'end', False, W1) + T(c.x(35.55), c.y(760) + 17, '變化最大', INK, 12.5, 'end', False, W1)
-    s += T(c.x(33.2), c.y(1900), '深處都接近', INK, 13, 'start', False, W1) + T(c.x(33.2), c.y(1900) + 18, '34.6～34.7', INK, 13, 'start', True, W1)
+    s += T(c.x(33.24), c.y(330), '高緯', COLD, 15, 'middle', True) + T(c.x(33.24), c.y(330) + 17, '表層最淡', INK, 12.5)
+    s += T(c.x(34.52), c.y(150), '低緯', WARM, 15, 'middle', True)
+    s += T(c.x(35.3), c.y(340), '中緯', EQ, 15, 'middle', True) + T(c.x(35.3), c.y(340) + 17, '表層最鹹', INK, 12.5)
+    s += T(c.x(35.55), c.y(760), '上面約 600 公尺', INK, 12.5, 'end') + T(c.x(35.55), c.y(760) + 17, '變化最大', INK, 12.5, 'end')
+    s += T(c.x(33.2), c.y(1900), '深處都接近', INK, 13, 'start') + T(c.x(33.2), c.y(1900) + 18, '34.6～34.7', INK, 13, 'start', True)
     return svg(420, 360, s, '高緯、中緯、低緯海域的鹽度隨深度變化，表層差很多，深處趨於一致')
 F['sa_depth'] = (f_depth, '三個緯度的鹽度隨深度變化（示意，深處的數字以太平洋為準）。緯度的差別主要在上層，一千多公尺以下就幾乎一樣。')
 

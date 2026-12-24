@@ -27,6 +27,7 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 @media (prefers-reduced-motion:reduce){.meter i,.pn a::before,.chk-list input::before,.lic summary::after{transition:none}}
 @keyframes read-in{from{opacity:0;transform:translateY(1rem)}}
 @keyframes read-fade{from{opacity:0}}
+main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只是給報讀軟體用的，不畫框 */
 
 /* ---------- 內文 ---------- */
 .text>p{margin:0 0 1.25em;color:var(--read-ink);text-wrap:pretty}
@@ -39,6 +40,7 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 .text>h2{font-size:clamp(1.5rem,7.9vw,1.95rem);line-height:1.24;margin:clamp(4.6rem,13vw,7.5rem) 0 1.25rem}
 .text>h2>b{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-bottom:.95rem;border-radius:50%;background:var(--tide-s);color:var(--tide);font-size:1.02rem;line-height:1;letter-spacing:0}
 .text>h2>span{display:block}
+.text>h2:not(:has(~h2>b),h2:has(>b)~h2)>b{display:none}      /* 整頁只有一個編號的標題時（檢核表），單獨一個「一」沒有意義 */
 .text>ul:not([class]){margin:0 0 1.5em;padding-left:1.2em;color:var(--read-ink)}
 .text>ul:not([class]) li{margin:.5em 0}
 .text li::marker{color:var(--fg3)}
@@ -50,6 +52,21 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 :where(.text) figure svg{display:block;width:100%;height:auto;margin:0 auto}
 .text>figure:not(.sim) svg{max-width:37rem}
 :where(.text) svg:is([data-f=te_section],[data-f=wv_108q]){overflow:visible}      /* 這兩張圖各有一個字比畫布寬 2 單位，別切掉 */
+/* 圖裡有顏色的字：線和色塊用鮮明的原色；字小，要往墨色靠一點才看得清楚（日間變深、夜間變亮），看起來還是和它說明的線同一色。
+   圖（src/figs）和模擬器（src/sims）的字都在這裡處理，它們只管填原色。 */
+.text text[fill="var(--warm)"]{fill:color-mix(in srgb,var(--warm) 72%,var(--ink))}
+.text text[fill="var(--cold)"]{fill:color-mix(in srgb,var(--cold) 72%,var(--ink))}
+.text text[fill="var(--path)"]{fill:color-mix(in srgb,var(--path) 66%,var(--ink))}
+.text text[fill="var(--axis)"]{fill:color-mix(in srgb,var(--axis) 72%,var(--ink))}
+.text text[fill="var(--sea)"]{fill:color-mix(in srgb,var(--sea) 80%,var(--ink))}
+.text text[fill="var(--eq)"]{fill:color-mix(in srgb,var(--eq) 80%,var(--ink))}
+.text text[fill="var(--blue)"]{fill:color-mix(in srgb,var(--blue) 80%,var(--ink))}
+.text text[fill="var(--ground)"]{fill:color-mix(in srgb,var(--ground) 80%,var(--ink))}
+.text text[fill="var(--warm)"][stroke="var(--w2)"]{fill:color-mix(in srgb,var(--warm) 60%,var(--ink))}      /* 中等深的水比較暗，橘色的字要再深一點 */
+/* 夜間的沙、陸地、暖水再暗一點：上面的字才看得清楚，也不會比海搶眼。只在螢幕上，列印一律用日間的顏色 */
+.text{--warmsea:var(--warm)}
+@media screen{:root[data-theme=dark] .text{--sand:#4b422d;--land:#384529;--warmsea:#b4502a}}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]) .text{--sand:#4b422d;--land:#384529;--warmsea:#b4502a}}
 :where(.text) figcaption{font-size:.9rem;line-height:1.65;color:var(--fg2);text-wrap:pretty}
 .text>figure:not(.sim) figcaption{margin:1rem .9rem 0}
 :where(.text) figcaption>b:first-child,.tcap>b:first-child{display:inline-block;font-weight:600;color:var(--fg);margin-right:.7em}
@@ -144,9 +161,9 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 
 @media (forced-colors:active){.chk-list input{appearance:auto;-webkit-appearance:auto}.chk-list input::before{content:none}}      /* 高對比模式會拿掉陰影和底色，改回系統的方塊 */
 
-/* ---------- 沒有 JavaScript：每一節依序攤開，用不到的收起來 ---------- */
+/* ---------- 沒有 JavaScript：每一節依序攤開，用不到的、按了不會動的收起來 ---------- */
 .nojs main>section{display:block}
-.nojs :is(#sW,.pn,.lic,.open .art){display:none}
+.nojs :is(#sW,.pn,.lic,.open .art,[data-to],.stage [style*=grab]){display:none}      /* 最後一個是溫鹽圖上拖曳用的透明把手 */
 
 /* ---------- 搜尋跳過來時亮一下 ---------- */
 .found{position:relative}

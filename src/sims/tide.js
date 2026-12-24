@@ -33,7 +33,7 @@ SIM.tidespin = function (el, o) {
     if (hide) { rd.innerHTML = ''; return }
     const near = Co(a - m) > 0, why = { 滿潮: `你轉到${near ? '面對' : '背對'}月球的那個突起`, 乾潮: '你轉到兩個突起的中間，水最淺', 漲潮: '你正轉進突起，水位往上升', 退潮: '你正離開突起，水位往下降' }[now];
     const kind = amp > .89 ? ['大潮', '日、月的引潮力在同一條線上，互相加強'] : amp < .5 ? ['小潮', '日、月的方向互相垂直，互相抵銷'] : [Co(2 * m + 90) < 0 ? '大潮過後、往小潮走' : '小潮過後、往大潮走', '日、月的方向斜斜交叉'];
-    rd.innerHTML = `<b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。<br>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。`;
+    rd.innerHTML = `<p><b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。</p><p>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。</p>`;
   }
   const s1 = slider(ct, '當地時刻', 0, 24, .25, t, v => `${hName(v)} ${hhmm(v)}`, v => { t = v; draw() });
   const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; fix = false; E = (v - 1) * W; c.mark(null); draw() });

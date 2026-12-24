@@ -11,7 +11,8 @@ const G={
  A:(x1,y1,x2,y2,c,w=1.8,d,s=8)=>{const a=Math.atan2(y2-y1,x2-x1);return G.L(x1,y1,x2-s*.7*Math.cos(a),y2-s*.7*Math.sin(a),c,w,d)+G.H(x2,y2,a,c,s)},
  C:(x,y,r,f='none',s,w=1.5,d,o)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${f}"${s?` stroke="${s}" stroke-width="${w}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
  P:(p,c,w=1.8,d,f='none',o,cl)=>`<path d="M${p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}${cl?'Z':''}" fill="${f}"${c?` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${d?'butt':'round'}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
- PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.6)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P(p,c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
+ /* 折線加箭頭。線停在箭頭裡面，粗線的圓頭才不會從箭尖凸出來 */
+ PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.75)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P([...p.slice(0,i+1),[e[0]-s*.7*Math.cos(a),e[1]-s*.7*Math.sin(a)]],c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
  arc:(x,y,r,a,b,k=40)=>Array.from({length:k+1},(_,i)=>{const t=a+(b-a)*i/k;return[x+r*Co(t),y-r*S(t)]}),
  sun:(x,y,r=13)=>{let s=G.C(x,y,r,'#f7b22a');for(let i=0;i<12;i++)s+=G.L(x+(r+3)*Co(i*30),y+(r+3)*S(i*30),x+(r+6.5)*Co(i*30),y+(r+6.5)*S(i*30),'#f7b22a',2);return s},
  star:(x,y,r=7,c='#ffd95a')=>{let p='';for(let i=0;i<10;i++){const q=i%2?r*.45:r;p+=`${f1(x+q*Co(i*36-90))},${f1(y+q*S(i*36-90))} `}return`<polygon points="${p}" fill="${c}"/>`},

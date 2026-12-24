@@ -29,7 +29,7 @@ def cell(v, x0, x1, ya, ys, m=1., tilt=40, bottom=190, up=True, lab=True, cl=1.)
     """赤道剖面。x0–x1 海盆左右、ya 高空、ys 平均海面、m 每公尺幾個像素（深度）、tilt 每公尺海面高畫幾個像素"""
     X = lambda lon: x0 + (lon - 120) / 160 * (x1 - x0); Y = lambda lon: ys - tilt * eta(lon, v); D = lambda lon: Y(lon) + m * depth(lon, v); yb = ys + m * bottom
     lon = [120 + 4 * i for i in range(41)]; top = [(X(a), Y(a)) for a in lon]; th = [(X(a), D(a)) for a in lon]; g = uid('w')
-    st = ''.join(f'<stop offset="{i / 10}" stop-color="{WARM}" stop-opacity="{max(.04, min(.85, (sst(120 + 16 * i, v) - 18.5) / 13)):.2f}"/>' for i in range(11))
+    st = ''.join(f'<stop offset="{i / 10}" stop-color="{HOT}" stop-opacity="{max(.04, min(.85, (sst(120 + 16 * i, v) - 18.5) / 13)):.2f}"/>' for i in range(11))
     s = f'<defs><linearGradient id="{g}">{st}</linearGradient></defs>'
     s += area(top + [(x1, yb), (x0, yb)], W2) + area(th + [(x1, yb), (x0, yb)], W3) + area(top + th[::-1], W1) + area(top + th[::-1], f'url(#{g})')
     s += P(top, SEA, 2) + P(th, INK, 1.8, d='6 4')
@@ -60,26 +60,26 @@ def f_loop():
 F['en_loop'] = (f_loop, '海洋和大氣交換的四樣東西。風把動量交給海水，海水把熱和水氣交給空氣，雨水和二氧化碳來回跑。')
 
 def f_flux():
-    g = Geo('world', (-100, -58, 260, 66), 0, 0, 420, 1.12); s = g.draw(); 
+    g = Geo('world', (-100, -63, 260, 66), 0, 0, 420, 1.12); s = g.draw()
     def box(a, b, c, d, t, tx, ty, an='middle'):
         (x, y), (u, w) = g(a, d), g(c, b); X, Y = g(tx, ty)
         return f'<rect x="{n(x)}" y="{n(y)}" width="{n(u - x)}" height="{n(w - y)}" fill="{WARM}" fill-opacity=".45" stroke="{WARM}" stroke-width="2"/>' + A((x + u) / 2, (y + w) / 2 + 9, (x + u) / 2, (y + w) / 2 - 11, INK, 2.4, None, 8) + T(X, Y, t, INK, 13, an, True, PAPER)
-    s += box(124, 26, 168, 44, '黑潮', 178, 32, 'start') + box(-80, 27, -42, 46, '灣流', -61, 14) + box(18, -42, 48, -28, '阿古拉斯海流', 34, -54) + box(150, -42, 174, -24, '東澳海流', 162, -54) + box(-58, -42, -34, -26, '巴西海流', -52, -54)
+    s += box(124, 26, 168, 44, '黑潮', 178, 32, 'start') + box(-80, 27, -42, 46, '灣流', -61, 14) + box(18, -42, 48, -28, '阿古拉斯海流', 34, -53.5) + box(150, -42, 174, -24, '東澳海流', 162, -53.5) + box(-58, -42, -34, -26, '巴西海流', -49, -53.5)
     for a, b in ((214, 260), (-100, -84)):
         (x, y), (u, w) = g(a, 5), g(b, -6); s += f'<rect x="{n(x)}" y="{n(y)}" width="{n(u - x)}" height="{n(w - y)}" fill="{COLD}" fill-opacity=".5" stroke="{COLD}" stroke-width="1.6"/>'
-    x, y = g(237, 0); s += A(x, y - 11, x, y + 9, INK, 2.4, None, 8) + T(x - 2, y - 17, '赤道冷水', INK, 13, 'middle', True, PAPER)
+    x, y = g(237, 0); s += A(x, y - 11, x, y + 9, INK, 2.4, None, 8) + T(x - 7, y - 17, '赤道冷水', INK, 13, 'middle', True, PAPER)
     return svg(420, round(g.h), s, '世界地圖上五個暖流釋放熱量的區域，以及赤道東太平洋吸收熱量的區域')
 F['en_flux'] = (f_flux, '箭頭朝上：海洋把熱交給大氣。五個橘框都在大洋西側的暖流上。箭頭朝下：大氣把熱交給海洋，最明顯的是赤道東太平洋的冷水區。位置參考課本的熱流量圖重畫。')
 
 def f_typhoon():
     ys, yb = 150, 268; th = lambda x: 205 - 46 * math.exp(-((x - 175) / 42) ** 2) - (8 if x > 215 else 8 * max(0, (x - 175) / 40))
     xs = [i * 6 for i in range(71)]; s = area([(0, ys), (420, ys), (420, yb), (0, yb)], W3) + area([(0, ys), (420, ys)] + [(x, th(x)) for x in xs[::-1]], W1)
-    s += area([(0, ys), (150, ys)] + [(x, th(x)) for x in xs[:26][::-1]], WARM, .5) + P([(x, th(x)) for x in xs], INK, 1.8, d='6 4') + L(0, ys, 420, ys, SEA, 2)
+    s += area([(0, ys), (150, ys)] + [(x, th(x)) for x in xs[:26][::-1]], WARM, .45) + P([(x, th(x)) for x in xs], INK, 1.8, d='6 4') + L(0, ys, 420, ys, SEA, 2)
     s += area([(200, ys), (420, ys)] + [(x, th(x)) for x in xs[::-1] if x >= 200], COLD, .45)
     for sd in (-1, 1):                               # 眼牆兩側的雲
         for a, b, r in ((24, 60, 20), (22, 90, 18), (44, 52, 20), (66, 50, 17), (48, 74, 17), (90, 48, 14)): s += C(175 + sd * a, ys - b * .9 - 14, r, PAPER, INK2, 2.2)
         for a, b, r in ((24, 60, 20), (22, 90, 18), (44, 52, 20), (66, 50, 17), (48, 74, 17), (90, 48, 14)): s += C(175 + sd * a, ys - b * .9 - 14, r - 1, PAPER)
-    s += ''.join(L(175 + a, ys - 34, 175 + a - 5, ys - 6, BLUE, 1.6) for a in (-66, -52, -38, -24, 26, 40, 54, 68)) + T(175, 44, '颱風眼', INK, 13, 'middle', False, PAPER)
+    s += ''.join(L(175 + a, ys - 34, 175 + a - 5, ys - 6, BLUE, 1.6) for a in (-66, -52, -38, -24, 26, 40, 54, 68)) + T(175, 20, '颱風眼', INK, 13) + L(175, 27, 175, 64, INK2, 1.2)
     s += A(66, 40, 16, 40, INK, 3, None, 11) + T(42, 26, '前進方向', INK, 13)
     s += PA(smooth([(30, ys - 8), (60, ys - 12), (84, ys - 28), (96, ys - 50)]), WARM, 3, None, 10) + T(4, ys - 22, '熱、水氣', WARM, 13.5, 'start', True, PAPER)
     s += A(165, 246, 165, 172, COLD, 3.4, None, 11) + A(185, 246, 185, 172, COLD, 3.4, None, 11) + T(175, 262, '強風和低壓把冷水帶上來', INK, 13, 'middle', False, W3)
@@ -151,7 +151,7 @@ def f_map():
     s += f'<rect x="{n(x)}" y="{n(y)}" width="{n(u - x)}" height="{n(w - y)}" fill="{WARM}" fill-opacity=".4" stroke="{WARM}" stroke-width="2"/>' + T((x + u) / 2, y - 24, '量海溫：', INK, 13.5, 'middle', True, PAPER) + T((x + u) / 2, y - 8, 'Niño 3.4 區', INK, 13.5, 'middle', True, PAPER)
     d, t = g(130.9, -12.4), g(210.4, -17.6)
     s += C(*d, 6, PATH, PAPER, 2) + C(*t, 6, PATH, PAPER, 2) + T(d[0], d[1] + 24, '達爾文', INK, 14, 'middle', True, PAPER) + T(t[0], t[1] + 24, '大溪地', INK, 14, 'middle', True, PAPER) + T((d[0] + t[0]) / 2, d[1] + 20, '比氣壓', INK, 13, 'middle', False, PAPER) + A((d[0] + t[0]) / 2 - 4, d[1] + 5, d[0] + 11, d[1] + 2, PATH, 2) + A((d[0] + t[0]) / 2 + 4, d[1] + 5, t[0] - 11, t[1] - 1, PATH, 2)
-    p = g(277, -9); s += C(p[0], p[1], 6, COLD, PAPER, 2) + T(p[0] - 16, p[1] + 26, '祕魯外海：', INK, 13, 'middle', True, PAPER) + T(p[0] - 16, p[1] + 43, '湧升流、水色', INK, 13, 'middle', True, PAPER)
+    p = g(277, -9); s += C(p[0], p[1], 6, COLD, PAPER, 2) + T(p[0] - 22, p[1] + 26, '祕魯外海：', INK, 13, 'middle', True, PAPER) + T(p[0] - 22, p[1] + 43, '湧升流、水色', INK, 13, 'middle', True, PAPER)
     tw = g(121, 23.7); s += C(*tw, 4, INK, PAPER, 1.5) + T(tw[0] + 9, tw[1] + 5, '臺灣', INK, 13, 'start', False, PAPER)
     return svg(420, round(g.h), s, '太平洋地圖，標出達爾文、大溪地、Niño 3.4 區和祕魯外海')
 F['en_map'] = (f_map, '看哪裡就知道是哪一種年：達爾文和大溪地比氣壓，赤道中東太平洋（Niño 3.4 區，北緯 5° 到南緯 5°、西經 170° 到 120°）量海溫，祕魯外海看湧升流和水色。')
