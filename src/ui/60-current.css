@@ -1,5 +1,5 @@
 /* 海流：地球由 60-current.js 的著色器畫，海流是上面兩張畫布，字是一般的元素 */
-.current{--bg:#000;background:#000}
+.current{--bg:#000;background:#000;--note:1.25rem}
 .current>.pin>canvas{pointer-events:none}
 /* 字幕後面壓暗，亮的水流經過時字還是清楚。直式畫面由程式移到字幕的高度 */
 .current-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.86) 16%,#000 40%)}
@@ -11,7 +11,6 @@
 .current-tags .current-wind{color:#c9d6e3;font-size:.78rem}
 .current-tags .current-hot{color:#ffb27d}.current-tags .current-cool{color:#92ceff}.current-tags .current-deep{color:#a9c1ff}
 .current .beat b.current-hot{color:var(--hot)}.current .beat b.current-cool{color:var(--cool)}
-.current .beat:not(.top){bottom:clamp(4rem,8vh,5.5rem)}      /* 下面有一行說明，字幕滑進來的時候不要壓到 */
 .current .beat p{word-break:keep-all}.current .beat p span{white-space:nowrap}                    /* 只在標點後面和 <wbr> 換行 */
 .current .beat .current-day{margin:0 0 .9rem;color:var(--fg)}
 .current .beat .current-day b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(3.6rem,2.2rem + 6.4vw,6.4rem);line-height:1.02;letter-spacing:-.035em;padding-bottom:.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -21,23 +20,23 @@
 .current-tabs button::before{content:"";position:absolute;inset:-.35rem 0}
 .current-tabs button:focus-visible{border-radius:99rem;outline-offset:0}
 .current-tabs button[aria-current]{color:#fff;font-weight:700}
-.current-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:99rem;background:#4a5560}
+.current-tabs i:not(.ring){position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:99rem;background:#4a5560}
 /* 最後的連結 */
 .current-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
 .current-end li{border-top:1px solid var(--hair)}
 .current-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
 .current-end a.more i{font-style:normal;width:2rem;flex:none;color:var(--fg2);font-variant-numeric:tabular-nums}
 .current-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--tide);flex:none}
-.current .safe>.current-note{position:absolute;margin:0;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);font:400 .75rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
-@media (min-width:60rem){.current .beat{max-width:min(34rem,42vw)}.current-tags b{font-size:1rem}.current-tags .current-land,.current-tags .current-wind{font-size:.92rem}.current .safe>.current-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
+.current .safe>.current-note{position:absolute;margin:0;left:var(--gut);bottom:calc(3.95rem + env(safe-area-inset-bottom));font:400 .75rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
+@media (min-width:60rem){.current{--note:0rem}.current .beat{max-width:min(34rem,42vw)}.current-tags b{font-size:1rem}.current-tags .current-land,.current-tags .current-wind{font-size:.92rem}.current .safe>.current-note{left:max(var(--gut),50% - 38rem + var(--gut));bottom:clamp(.7rem,2.6vh,1.6rem)}}
 /* 手機橫放：矮，字幕窄一點、小一點 */
-@media (max-height:30rem) and (orientation:landscape){.current .beat{max-width:min(23rem,46vw)}.current .beat:not(.top){bottom:1.9rem}.current .beat h2,.current .beat h3{font-size:1.6rem}.current .beat p:not(.eyebrow){font-size:.95rem;line-height:1.45}.current .beat .current-day b{font-size:2.6rem}.current-end ul{margin-top:.5rem}.current .current-note{display:none}}
+@media (max-height:30rem) and (orientation:landscape){.current .beat{max-width:min(23rem,46vw)}.current{--note:-.5rem}.current .beat h2,.current .beat h3{font-size:1.6rem}.current .beat p:not(.eyebrow){font-size:.95rem;line-height:1.45}.current .beat .current-day b{font-size:2.6rem}.current-end ul{margin-top:.5rem}.current .current-note{display:none}}
 /* 沒有 WebGL：靜態的地球放在字幕讓出來的地方，字幕照樣跟著捲動換。沒有 JavaScript：圖在上面，字幕一段一段排下來 */
 .current-still text{font:600 13px/1 var(--sans);fill:#eef3f8;paint-order:stroke;stroke:#030a14;stroke-opacity:.75;stroke-width:3px;stroke-linejoin:round}
 .current-still .current-hot{fill:#ffb27d}.current-still .current-cool{fill:#92ceff}.current-still .current-land{fill:#a3b0bd}
 :is(.no-gl.current,.nojs .current) :is(.current-tags,.current-tabs,.current-veil){display:none}
 .no-gl .current-still{position:absolute;left:0;top:calc(var(--bar-h) + env(safe-area-inset-top) + .6rem);width:100%;height:calc(100svh - var(--bar-h) - 21rem)}
-.current.no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
+.current.no-gl .beat.top{top:auto;bottom:var(--beat-b)}
 .nojs .current .current-still{width:min(100%,30rem);height:auto;margin:0 auto}
 .nojs .current .current-note{position:static;margin:2.2rem var(--gut) 0;white-space:normal}
 @media (min-width:60rem){.no-gl .current-still{left:46%;width:52%;top:calc(var(--bar-h) + 1.5rem);height:calc(100svh - var(--bar-h) - 3rem)}

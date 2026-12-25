@@ -113,7 +113,7 @@ void main(){
   const title = $('.beat.top'), caps = $$('.beat:not(.top)'), last = caps.pop();
   function fit() {
     const W = pin.clientWidth, H = safe.clientHeight, big = wide.matches, left = big ? W * .36 + 20 : 16, right = big ? W - Math.max(28, W / 2 - 660) : W - 14, top = tabs.offsetTop + tabs.offsetHeight + (big ? 24 : 8), rh = read.offsetHeight;
-    const low = big ? H - clamp(H * .07, 18, 60) : Math.min(...caps.map(b => b.offsetTop)) - clamp(H * .036, 12, 32), bw = (right - left) / 1.1, gap = clamp((low - rh - top) * .1, 22, 44), yb = low - rh - gap, A = yb - top;
+    const low = big ? H - (H > 480 ? 76 : 20) : Math.min(...caps.map(b => b.offsetTop)) - clamp(H * .036, 12, 32), bw = (right - left) / 1.1, gap = clamp((low - rh - top) * .1, 22, 44), yb = low - rh - gap, A = yb - top;
     const fh = Math.min(A * .35, bw * .42), face = Math.min(A * .20, bw * .26), sky = A - fh - face, k1 = .78, cw = Math.min(bw * .46, sky * .98), lift = sky * .09, y0 = yb - fh, d = Math.min(2, devicePixelRatio || 1);
     Object.assign(read.style, { top: low - rh + 'px', left: left + 'px', right: W - left - bw + 'px' });
     const cv = Math.round(W * d), ch = Math.round(pin.clientHeight * d); if (air.width !== cv || air.height !== ch) { air.width = cv; air.height = ch }
@@ -200,7 +200,7 @@ void main(){
   })();
 
   let was, drawn = 0, grown = 0, born = 0, soil = false;
-  const cap = Tides.captions(el), me = Tides.scene(el, {
+  const me = Tides.scene(el, {
     live: true,
     start() {
       g = Tides.stage(el, FRAG, { alpha: true, pixels: innerWidth > 900 ? 2.2e6 : 1.3e6 }); if (!g) return; g.onload = () => { drawn = 0; me.redraw() }; tone(); light(); fit(); document.fonts.ready.then(() => { G.iw = 0; me.redraw() });
@@ -208,13 +208,13 @@ void main(){
     },
     rest() { if (g) light() },                        /* 一口氣跳過去的時候，燈也要記得開 */
     frame(p, t, dt) {
-      if (g) { light(); if (G.iw !== innerWidth || G.ih !== innerHeight) fit() } cap(p); const v = phase(p); if (!g) return flat(v);
+      if (g) { light(); if (G.iw !== innerWidth || G.ih !== innerHeight) fit() } const v = phase(p); if (!g) return flat(v);
       const want = dark ? 1 : 0; lamp = lamp < 0 || still.matches || Math.abs(want - lamp) < .004 ? want : mix(lamp, want, 1 - Math.exp(-dt * 6));
       const s = year(v), out = 1 - ramp(p, .895, .93), show = (a, b) => ramp(p, a, b) * out, moved = p !== was || stale, since = b => still.matches ? 1 : ramp(t - b, 0, .9);
       if (soil && !grown) grown = t; if (mist && !born) born = t;
       G.Y = G.drop * (1 - ramp(p, .06, .15)) - G.rise * ramp(p, .89, .94); G.vx = G.x0 + G.bw * (1.36 + .18 * p);
       const on = { cloud: born ? since(born) : 0, tabs: ramp(p, .105, .15), bar: show(.105, .15), wind: show(.11, .16), line: show(.15, .19), loop: show(.27, .31), low: show(.27, .31), high: show(.29, .33), up: show(.30, .34), read: show(.27, .32), gap: ramp(p, .595, .64) * (1 - ramp(p, .69, .72)), ghost: clamp(Math.abs(v) * 3 - .4) * out };
-      if (moved || lamp !== want || t - drawn > .03 || still.matches) {                      /* 沒在捲動時水面慢慢動就好，著色器不用每一格都重畫 */
+      if (moved || lamp !== want || t - drawn > .03 || still.matches) {                      /* 沒在播的時候水面慢慢動就好，著色器不用每一格都重畫 */
         drawn = t; g.fit(); const y0 = G.y0 + G.Y, yb = G.yb + G.Y, tl = G.tilt * s.wind, L = y0 - tl / 2, E = y0 + tl / 2, corner = (X, Y) => far(X, Y).slice(0, 2);
         g.set({ B: [G.x0, G.x1, y0, yb], S: [s.wind, s.edge, s.west, s.east], Q: [tl, G.m, s.low, G.gap], V: [G.vx, G.vy + G.Y, G.dz], K: box.width / pin.clientWidth, dk: lamp, hm: G.hm * (grown ? since(grown) : 0), O: [G.x0, yb, G.x0, L, ...corner(G.x0, L), ...corner(G.x1, E), ...corner(G.x1, yb), G.x1, yb] }).draw(t, dt);
       }
@@ -222,5 +222,5 @@ void main(){
     }
   });
   const retone = () => { if (G) { tone(); drawn = 0; me.redraw() } }; new MutationObserver(retone).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', retone);
-  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: scrollY + el.getBoundingClientRect().top + (el.offsetHeight - pin.offsetHeight) * +b.dataset.p, behavior: still.matches ? 'auto' : 'smooth' }) });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) me.page(+b.dataset.i) }); Tides.hint(tabs, { page: 5, wait: 5.5 });      /* 等下面的控制列亮完，再換上面這一排亮 */
 });

@@ -1,20 +1,24 @@
 /* 開場：畫面由 10-hero.js 的著色器畫，這裡只排字 */
 .hero{--bg:#000;background:#000}
-.hero .copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(1rem,3.5vh,2.2rem)) var(--gut) calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));will-change:opacity}
+.hero .copy{inset:0;max-width:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(1rem,3.5vh,2.2rem)) var(--gut) calc(max(clamp(1.6rem,8vh,5.4rem),4.7rem) + env(safe-area-inset-bottom))}
 .hero .eyebrow{color:#dbe5ee;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .hero .base{position:relative;margin-top:auto}
 .hero .base::before{content:"";position:absolute;z-index:-1;inset:-2.6rem -3.5rem -1.5rem;background:radial-gradient(closest-side,rgba(2,9,17,.78),rgba(2,9,17,.5) 55%,rgba(2,9,17,0))}      /* 倒影很亮，字的後面先壓暗 */
 .hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
-.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .copy .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
 .hero .btn{background:#fff;color:#05080b}
 .hero .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #resume:not([hidden])+#start{display:none}
 .hero .beat.mid{bottom:auto;top:42%}
-.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:cue 2.4s var(--ease) 2.5s infinite}
-@keyframes cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+/* 往下滑：和控制列的「下一頁」同一個箭頭，跳三下；點它也會到下一頁 */
+.hero .cue{position:absolute;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));translate:-50%;display:flex;align-items:center;gap:.3rem;height:2.75rem;padding:0 .7rem 0 1rem;border:0;border-radius:99rem;background:none;color:#dfe6ec;font:600 .95rem/1 var(--sans);text-shadow:0 1px 12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hero .cue svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;animation:remote-next 1.6s var(--ease) 4s 3}
+/* 手機橫放：字母下面只剩一小塊，字貼著底邊，「往下滑」移到左邊 */
+@media (min-width:35rem) and (max-height:30rem){.hero .copy{padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}.hero .copy .eyebrow{display:none}.hero .tag{margin-bottom:.6rem}.hero .cue{left:var(--gut);translate:none;padding-left:0}}
 /* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
 .hero .still{position:absolute;inset:0;background:radial-gradient(60vmax 60vmax at 62% 22%,#22364c 0,#0b1522 38%,#03070c 70%) top/100% 56% no-repeat,linear-gradient(#0c1a28,#010306) bottom/100% 44% no-repeat}
 .hero .still i{position:absolute;left:62%;top:22%;width:min(46vw,15rem);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:url(moon.webp) center/cover,#dfe6ee;box-shadow:0 0 5rem 1rem rgba(160,200,255,.22)}
 .hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;padding-top:.08em;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .beat{display:none}
-@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+.hero .still b{transition:opacity .6s}.hero.no-gl[data-page="1"] .still b{opacity:0}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .copy{position:absolute;margin:0}.nojs .hero :is(.beat.mid,.cue){display:none}
+@media (prefers-reduced-motion:reduce){.hero .cue svg{animation:none}}

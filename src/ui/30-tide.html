@@ -1,4 +1,4 @@
-<section class="scene dark tide" style="--len:760vh" aria-labelledby="tide-h">
+<section class="scene dark tide" aria-labelledby="tide-h">
 <div class="pin">
 <canvas aria-hidden="true"></canvas>
 <!-- 沒有 WebGL 或沒有 JavaScript 時的畫面：從北極正上方看的簡圖，長度以地球半徑為 1。陸地是從 earth.webp 描出來的 -->
@@ -32,12 +32,12 @@
 <div class="safe">
 <p class="tide-tag" aria-hidden="true">臺灣<b></b></p>
 <p class="tide-clock" aria-hidden="true">從第一次滿潮起<b data-d="小時分"></b></p>
-<div class="beat" data-at="0 .12"><p class="eyebrow d">潮汐</p><h2 id="tide-h">月球把海<wbr>拉長了。</h2><p>面對和背對<span>月球</span>的<span>兩側</span>都<span>鼓起來，</span>是<b>滿潮</b>。<span>和它們</span><span>相差 90°</span> 的<span>兩側</span>是<b>乾潮</b>。</p></div>
-<div class="beat" data-at=".155 .375"><h3>轉一圈，<wbr>兩次滿潮。</h3><p>兩個突起一直對著<span>月球，</span><span>地球</span>在<span>裡面</span><span>自轉，</span><span>一天</span>約有<span>兩次滿潮、</span><span>兩次乾潮。</span></p></div>
-<div class="beat" data-at=".405 .57"><h3>每天晚<wbr> <span>50 分鐘。</span></h3><p><span>月球</span>也在<span>公轉，</span><span>一天</span><span>往前</span>約 12°。<span>地球</span><span>多轉</span><span>這段</span>才<span>追上，</span><span>前後</span> <b>24 小時 50 分</b>。</p></div>
-<div class="beat" data-at=".615 .755"><h3>排成一直線，<wbr>大潮。</h3><p>太陽也拉出兩個<span>較小的</span><span>突起。</span><span>朔、望時</span><span>和月球的</span><span>同方向，</span><span>互相加強，</span><span>潮差<b>最大</b>。</span></p></div>
-<div class="beat" data-at=".80 .915"><h3>排成直角，<wbr>小潮。</h3><p>上弦、<span>下弦時，</span><span>太陽</span>的<span>突起</span><span>落在</span><span>月球的</span><span>低處，</span><span>互相抵銷，</span><span>潮差<b>最小</b>。</span></p></div>
-<div class="beat tide-end" data-at=".94 1"><h3>一個月，<wbr>輪兩回。</h3><p>一輪月相，兩次排成直線，<span>兩次排成直角。</span></p><ul><li><a class="more" href="#s9" data-go="9"><i>9</i>潮汐的成因與週期</a></li><li><a class="more" href="#s10" data-go="10"><i>10</i>大潮與小潮</a></li><li><a class="more" href="#s11" data-go="11"><i>11</i>潮差、潮間帶與潮汐的應用</a></li></ul></div>
+<div class="beat" data-at="0 .108" data-s="0 5" data-ask="左右拖，拉長海水"><p class="eyebrow d">潮汐</p><h2 id="tide-h">月球把海<wbr>拉長了。</h2><p>面對和背對<span>月球</span>的<span>兩側</span>都<span>鼓起來，</span>是<b>滿潮</b>。<span>和它們</span><span>相差 90°</span> 的<span>兩側</span>是<b>乾潮</b>。</p></div>
+<div class="beat" data-at=".165 .37" data-s="1.6 10" data-ask="左右拖，轉動地球"><h3>轉一圈，<wbr>兩次滿潮。</h3><p>兩個突起一直對著<span>月球，</span><span>地球</span>在<span>裡面</span><span>自轉，</span><span>一天</span>約有<span>兩次滿潮、</span><span>兩次乾潮。</span></p></div>
+<div class="beat" data-at=".42 .52" data-s="1.4 5.5" data-ask="左右拖，讓地球追上去"><h3><span>滿潮，</span><wbr><span>每天晚 50 分鐘。</span></h3><p><span>月球</span>也在<span>公轉，</span><span>一天</span><span>往前</span>約 12°。<span>地球</span><span>多轉</span><span>這段</span>才<span>追上，</span><span>前後</span> <b>24 小時 50 分</b>。</p></div>
+<div class="beat" data-at=".575 .675" data-s=".9 6.5" data-ask="左右拖，排成一直線" data-flip><h3>排成一直線，<wbr>大潮。</h3><p>太陽也拉出兩個<span>較小的</span><span>突起。</span><span>朔、望時</span><span>和月球的</span><span>同方向，</span><span>互相加強，</span><span>潮差<b>最大</b>。</span></p></div>
+<div class="beat" data-at=".755 .842 .745" data-s=".8 6" data-ask="左右拖，排成直角" data-flip><h3>排成直角，<wbr>小潮。</h3><p>上弦、<span>下弦時，</span><span>太陽</span>的<span>突起</span><span>落在</span><span>月球的</span><span>低處，</span><span>互相抵銷，</span><span>潮差<b>最小</b>。</span></p></div>
+<div class="beat tide-end" data-at=".93 1 .895" data-s="1.2 6" data-ask="左右拖，移動月球"><h3>一個月，<wbr>輪兩回。</h3><p>一輪月相，兩次排成直線，<span>兩次排成直角。</span></p><ul><li><a class="more" href="#s9" data-go="9"><i>9</i>潮汐的成因與週期</a></li><li><a class="more" href="#s10" data-go="10"><i>10</i>大潮與小潮</a></li><li><a class="more" href="#s11" data-go="11"><i>11</i>潮差、潮間帶與潮汐的應用</a></li></ul></div>
 <p class="tide-note">示意圖，大小、距離和快慢都未按比例。</p>
 </div>
 </div>
