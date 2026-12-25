@@ -73,7 +73,7 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
    還沒播完就滑走、往回滑、一次跳好幾頁：都不快轉，畫面暗一下，直接換過去。 */
 (() => {
   const { clamp, mix, still } = Tides, root = document.documentElement, nums = s => (s || '').split(' ').filter(Boolean).map(Number);
-  const list = [], acts = new Set(), reels = [], only = new URLSearchParams(location.search).get('only');      /* 開發用：網址加 ?only=tide，只跑 .tide 那一個場景 */
+  const list = [], acts = new Set(), reels = [], query = new URLSearchParams(location.search), only = query.get('only'), fix = only && query.has('at') ? +query.get('at') : null;      /* 開發用：網址加 ?only=tide，只跑 .tide 那一個場景；再加 &at=.25，畫面就停在進度 .25 */
   let raf = 0, last = 0;
 
   /* 播放、暫停、重播是同一顆鈕。外層的 data-play 是 play（正在播）、stop（停著）、drag（正在拖）、done（播完），決定露出哪一個圖案 */
@@ -114,7 +114,8 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
   }
 
   /* ---------- 場景 ---------- */
-  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; s.o.start?.() } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; if (s.o.start?.() === false) s.pages.forEach(q => q.ask = '') } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  /* o：start 第一次快看到時叫一次（傳回 false 表示沒有會動的畫面，控制列就不叫人拖）、frame(p, t, dt) 畫一格、live 不播的時候也要一直畫、rest 離開畫面時 */
   function scene(el, o) {
     if (!el || (only && !el.matches('.' + only))) return;
     const pages = [...el.querySelectorAll('.beat')].map(e => { const [a, z, off = 0] = nums(e.dataset.at), [fly = 1.2, run = 4] = nums(e.dataset.s); return { e, a, z, off, fly, run, ask: e.dataset.ask || '', late: 'late' in e.dataset ? +e.dataset.late || 1 : 0, quiet: 'quiet' in e.dataset } });
@@ -132,7 +133,7 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
     const H = innerHeight, r = s.el.getBoundingClientRect(), h = s.pin.offsetHeight;
     if (r.bottom <= 0 || r.top >= H) { if (s.i >= 0) Object.assign(s, { i: -1, todo: [], goal: null, cut: null, mode: '', dirty: true }); s.p = r.top >= H ? s.pages[0].a : s.pages[s.n].z; s.veil.style.opacity = 0; return false }
     const pos = clamp(-r.top / h, 0, s.n); if (r.top < H * .45 && r.bottom > H * .55) { const i = s.i < 0 || Math.abs(pos - s.i) > .55 ? Math.round(pos) : s.i; if (i !== s.i) turn(s, i) }
-    words(s, pos, h); if (s.i >= 0) advance(s, dt);
+    words(s, pos, h); if (s.i >= 0) advance(s, dt); if (fix !== null) s.p = fix;
     const live = s.o.live && !still.matches && !s.frozen; if (live) s.t += dt;
     if (s.p !== s.was || live || s.dirty) { s.was = s.p; s.dirty = false; s.o.frame(s.p, s.t, dt) } panel(s);
     return live || !!s.cut || s.goal !== null && s.goal !== s.p || s.todo.length > 0 && s.mode !== 'stop';
@@ -208,30 +209,37 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
     for (const e of parts()) { const r = e.getBoundingClientRect(), y = r.top + scrollY, n = e.matches('.scene') ? e.querySelectorAll('.snap').length : 1; for (let i = 0; i < n; i++) out.push(y + i * r.height / n); if (e.matches('.tall')) out.push(y + r.height - H) }
     return [...new Set(out.map(y => Math.round(Math.min(y, max))))].sort((a, b) => a - b);
   }
+  const after = (d, y, all = stops()) => d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3);      /* 從 y 往下（d 是負的就往上）的下一個停靠點 */
   let aim = null;
-  function go(d, from) {
-    const y = from ?? aim ?? scrollY, all = stops(), to = d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3); if (to === undefined) return;
-    aim = to; clearTimeout(go.t); go.t = setTimeout(() => aim = null, 700); scrollTo({ top: to, behavior: still.matches ? 'auto' : 'smooth' });
-  }
+  const glideTo = y => { aim = y; clearTimeout(glideTo.t); glideTo.t = setTimeout(() => aim = null, 700); scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' }) };
+  function go(d) { const y = after(d, aim ?? scrollY); if (y !== undefined) glideTo(y) }
+  /* 停掉瀏覽器自己的慣性：整頁有兩格的時間不能捲 */
+  const halt = () => { root.style.overflow = 'hidden'; root.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => root.style.overflow = '')) };
   const middle = () => parts().find(x => { const r = x.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2 }), inside = (e, d) => { const r = e?.getBoundingClientRect(); return !!e?.matches('.tall') && (d > 0 ? r.bottom > innerHeight + 6 : r.top < -6) };      /* inside：在比畫面高的段落裡，往那個方向還有東西沒看到 */
   const paged = () => root.classList.contains('paged') && !document.body.style.overflow;
-  /* 手指：快滑由瀏覽器自己翻頁。滑得慢時瀏覽器會彈回原來那一頁，好像沒反應；放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去 */
-  let from = null, trail = [], at = null;
-  addEventListener('touchstart', e => { trail = []; from = e.touches.length === 1 && paged() ? scrollY : null; at = from === null ? null : middle() }, { passive: true });
+  /* 手指：平常的一滑由瀏覽器自己翻頁，停得最順。兩種情況由這裡接手：
+     太慢　瀏覽器會彈回原來那一頁，好像沒反應。放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去
+     太快　瀏覽器要過大約 0.1 秒才開始找停靠點，很用力滑的時候已經衝過下一頁了，一次就翻兩頁。先停掉慣性，再翻一頁。iPhone 沒有這個問題 */
+  let from = null, trail = [], at = null; const ios = CSS.supports('-webkit-touch-callout', 'none');
+  addEventListener('touchstart', e => { from = e.touches.length === 1 && paged() ? scrollY : null; trail = [[e.timeStamp, e.touches[0].clientY]]; at = from === null ? null : middle() }, { passive: true });
   addEventListener('touchmove', e => { if (from !== null && trail.push([e.timeStamp, e.touches[0].clientY]) > 6) trail.shift() }, { passive: true });
   addEventListener('touchend', e => {
-    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const d = scrollY - from, s = Math.sign(d), v = (trail[0][1] - trail[trail.length - 1][1]) / Math.max(8, e.timeStamp - trail[0][0]) * s;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
-    if (Math.abs(d) < 32 || v < .1 || at?.matches('.tall') && (inside(at, s) || (s > 0 ? at.getBoundingClientRect().bottom + d > innerHeight + 6 : at.getBoundingClientRect().top + d < -6))) return;
-    if (Math.abs(d) + v * 330 < innerHeight * .56) go(s, from); else { const y = scrollY, back = from; setTimeout(() => { if ((scrollY - y) * s < 0) go(s, back) }, 90) }      /* 夠快的交給瀏覽器；要是它還是往回彈，再接手 */
+    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const y = scrollY, d = y - from, s = Math.sign(d), last = trail[trail.length - 1], v = (trail[0][1] - last[1]) / Math.max(8, e.timeStamp - trail[0][0]) * s; if (Math.abs(d) < 32 || v < .1) return;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
+    /* 這一滑該停在哪裡：下一個停靠點。比畫面高的段落還沒看完時照平常捲，最遠只到它的頭或尾 */
+    const all = stops(), r = at?.matches('.tall') && at.getBoundingClientRect(), edge = r && y + (s > 0 ? r.bottom - innerHeight : r.top), inner = r && (edge - from) * s > 80, to = inner ? edge : after(s, r ? edge : all.reduce((a, b) => Math.abs(b - from) < Math.abs(a - from) ? b : a), all); if (to === undefined) return;
+    if (!ios && root.clientWidth === innerWidth && v * 110 > (to - y) * s) { halt(); return glideTo(to) } if (inner) return;
+    if (Math.abs(d) + v * 330 < innerHeight * .56 || e.timeStamp - last[0] > 32) return glideTo(to);      /* 放開之前停了 32 毫秒以上，瀏覽器會當成沒有速度 */
+    setTimeout(() => { if ((scrollY - y) * s < 0) glideTo(to) }, 90);      /* 交給瀏覽器；要是它還是往回彈，再接手 */
   }, { passive: true });
-  /* 滾輪：一次撥動翻一頁。撥一下之後的慣性不算；比畫面高的段落裡照平常捲，捲到頭才翻頁 */
-  let past = 0, sum = 0, busy = 0;
+  /* 滾輪和觸控板：撥一下翻一頁。撥完以後的慣性愈來愈小，不算；又變大，或者滾輪一直穩定地轉，才算下一次。比畫面高的段落裡照平常捲，到頭先停住，再撥一次才翻頁 */
+  let past = 0, was = 0, busy = 0, sum = 0, used = false, goal = null;
+  const roll = () => { if (goal === null) return; const d = goal - scrollY; if (Math.abs(d) < 1) { goal = null; return } scrollTo({ top: scrollY + Math.sign(d) * Math.max(1, Math.abs(d) * .24), behavior: 'instant' }); requestAnimationFrame(roll) };
   addEventListener('wheel', e => {
-    if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const d = Math.sign(e.deltaY), now = e.timeStamp, quiet = now - past > 160; past = now;
-    if (quiet) sum = 0; sum += e.deltaY * (e.deltaMode ? 30 : 1);
-    if (inside(middle(), d)) { busy = now; return }
-    e.preventDefault(); if (now < busy + 650 || Math.abs(sum) < 24) return; busy = now; sum = -1e9 * d; go(d);
+    if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
+    const by = e.deltaY * (e.deltaMode ? 30 : 1), d = Math.sign(by), now = e.timeStamp, size = Math.abs(by), here = middle();
+    if (now - past > 160 || d !== Math.sign(was) || now > busy + 400 && size > Math.abs(was) + 12 || now > busy + 650 && size > 49 && size === Math.abs(was)) { used = false; sum = 0 } past = now; was = by;
+    if (goal === null ? inside(here, d) : here.matches('.tall')) { const r = here.getBoundingClientRect(), to = clamp((goal ?? scrollY) + by, scrollY + r.top, scrollY + r.bottom - innerHeight), idle = goal === null; goal = to; busy = now; used = true; if (idle) roll(); return }
+    sum += by; if (used || Math.abs(sum) < 24) return; used = true; busy = now; go(d);
   }, { passive: false });
   document.addEventListener('click', e => { if (e.target.closest('[data-next]')) go(1); if (e.target.closest('.hl-card,.bento-t')) root.classList.add('knows') });
   /* <button data-to="idx">：到 id 是 idx 的那一段。隔很遠時不一路捲過去：暗一下，直接換位置 */
@@ -440,7 +448,7 @@ void main(){
   let W = 0, H = 0, BAR = 48, wide = false, big = 1, tops = [], left = 0, right = 0;
   function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.15 : 1; tops = beats.map(b => b.offsetTop); left = beats[0].offsetLeft; right = max(...beats.map(b => b.offsetLeft + b.offsetWidth)) }
   function room({ p, sun }) {
-    const top = BAR + 16 + 32 * sun, cap = key(p, ...beats.flatMap((b, i) => [[at[i][0], tops[i]], [at[i][1], tops[i]]])), low = wide ? safe.clientHeight - 30 : cap - 14;
+    const top = BAR + 16 + 32 * sun, cap = key(p, ...beats.flatMap((b, i) => [[at[i][0], tops[i]], [at[i][1], tops[i]]])), low = wide ? safe.clientHeight - (H > 480 ? 66 : 30) : cap - 14;      /* 寬螢幕下面正中間有控制列 */
     return { x0: wide ? right + 24 : 8, x1: W - (wide ? 36 : 8), y0: wide ? top + 12 : top, y1: low, cap };
   }
 
@@ -828,7 +836,7 @@ void main(){
   const title = $('.beat.top'), caps = $$('.beat:not(.top)'), last = caps.pop();
   function fit() {
     const W = pin.clientWidth, H = safe.clientHeight, big = wide.matches, left = big ? W * .36 + 20 : 16, right = big ? W - Math.max(28, W / 2 - 660) : W - 14, top = tabs.offsetTop + tabs.offsetHeight + (big ? 24 : 8), rh = read.offsetHeight;
-    const low = big ? H - clamp(H * .07, 18, 60) : Math.min(...caps.map(b => b.offsetTop)) - clamp(H * .036, 12, 32), bw = (right - left) / 1.1, gap = clamp((low - rh - top) * .1, 22, 44), yb = low - rh - gap, A = yb - top;
+    const low = big ? H - (H > 480 ? 76 : 20) : Math.min(...caps.map(b => b.offsetTop)) - clamp(H * .036, 12, 32), bw = (right - left) / 1.1, gap = clamp((low - rh - top) * .1, 22, 44), yb = low - rh - gap, A = yb - top;
     const fh = Math.min(A * .35, bw * .42), face = Math.min(A * .20, bw * .26), sky = A - fh - face, k1 = .78, cw = Math.min(bw * .46, sky * .98), lift = sky * .09, y0 = yb - fh, d = Math.min(2, devicePixelRatio || 1);
     Object.assign(read.style, { top: low - rh + 'px', left: left + 'px', right: W - left - bw + 'px' });
     const cv = Math.round(W * d), ch = Math.round(pin.clientHeight * d); if (air.width !== cv || air.height !== ch) { air.width = cv; air.height = ch }
@@ -1300,7 +1308,7 @@ void main(){
     live: true,
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() }); build();
-      g = Tides.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.8e6 : 1.1e6 }); if (!g) return; g.onload = () => { was = -1; me.redraw() };
+      g = Tides.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.8e6 : 1.1e6 }); if (!g) return false; g.onload = () => { was = -1; me.redraw() };
       g.texture('glow', halo(1024, 512, [{ b: B.n, gain: .52, spread: 1.15 }, { b: B.s, gain: .52, spread: 1.15 }]), { wrap: true }); g.texture('deep', halo(512, 256, [{ b: B.d, rgb: [46, 104, 255], gain: .8, spread: 1.5 }]), { wrap: true }); g.texture('tw', island(), { mip: true });
       g.texture('earth', Tides.asset('earth.webp'), { mip: true, wrap: true }).then(() => { lit = true; was = -1; me.redraw() });
     },

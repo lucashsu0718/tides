@@ -287,7 +287,7 @@ void main(){
     live: true,
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() }); build();
-      g = Tides.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.8e6 : 1.1e6 }); if (!g) return; g.onload = () => { was = -1; me.redraw() };
+      g = Tides.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.8e6 : 1.1e6 }); if (!g) return false; g.onload = () => { was = -1; me.redraw() };
       g.texture('glow', halo(1024, 512, [{ b: B.n, gain: .52, spread: 1.15 }, { b: B.s, gain: .52, spread: 1.15 }]), { wrap: true }); g.texture('deep', halo(512, 256, [{ b: B.d, rgb: [46, 104, 255], gain: .8, spread: 1.5 }]), { wrap: true }); g.texture('tw', island(), { mip: true });
       g.texture('earth', Tides.asset('earth.webp'), { mip: true, wrap: true }).then(() => { lit = true; was = -1; me.redraw() });
     },

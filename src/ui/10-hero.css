@@ -13,9 +13,12 @@
 /* 往下滑：和控制列的「下一頁」同一個箭頭，跳三下；點它也會到下一頁 */
 .hero .cue{position:absolute;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));translate:-50%;display:flex;align-items:center;gap:.3rem;height:2.75rem;padding:0 .7rem 0 1rem;border:0;border-radius:99rem;background:none;color:#dfe6ec;font:600 .95rem/1 var(--sans);text-shadow:0 1px 12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hero .cue svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;animation:remote-next 1.6s var(--ease) 4s 3}
+/* 手機橫放：字母下面只剩一小塊，字貼著底邊，「往下滑」移到左邊 */
+@media (min-width:35rem) and (max-height:30rem){.hero .copy{padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}.hero .copy .eyebrow{display:none}.hero .tag{margin-bottom:.6rem}.hero .cue{left:var(--gut);translate:none;padding-left:0}}
 /* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
 .hero .still{position:absolute;inset:0;background:radial-gradient(60vmax 60vmax at 62% 22%,#22364c 0,#0b1522 38%,#03070c 70%) top/100% 56% no-repeat,linear-gradient(#0c1a28,#010306) bottom/100% 44% no-repeat}
 .hero .still i{position:absolute;left:62%;top:22%;width:min(46vw,15rem);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:url(moon.webp) center/cover,#dfe6ee;box-shadow:0 0 5rem 1rem rgba(160,200,255,.22)}
 .hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;padding-top:.08em;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .still b{transition:opacity .6s}.hero.no-gl[data-page="1"] .still b{opacity:0}
 .nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .copy{position:absolute;margin:0}.nojs .hero :is(.beat.mid,.cue){display:none}
 @media (prefers-reduced-motion:reduce){.hero .cue svg{animation:none}}

@@ -40,7 +40,7 @@
  .dive{--dive-x:50%;--dive-r:max(var(--gut),50% - 41rem)}
  .dive .beat{max-width:min(31rem,50% - var(--gut) - 1.5rem)}
 }
-@media (max-height:30rem) and (orientation:landscape){.dive{--note:-.5rem}.dive-note{display:none}}
+@media (max-height:30rem) and (orientation:landscape){.dive{--note:-.5rem}.dive .beat h2,.dive .beat h3{font-size:1.95rem}.dive .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}.dive-note{display:none}}
 @media (min-width:60rem){.dive{--note:0rem}.dive-note{left:max(var(--gut),50% - 38rem + var(--gut));bottom:clamp(.7rem,2.6vh,1.6rem)}}
 @media (min-width:60rem){
  .dive-chart text{font-size:.95rem}.dive-chart text.d{font-size:1.2rem}.dive-names text:not(.d){font-size:.95rem}.dive-line{stroke-width:3.6}

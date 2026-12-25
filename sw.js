@@ -1,6 +1,6 @@
 /* 離線用：網頁先抓新的，抓不到才用存好的；樣式與程式的網址帶版本號，存過就直接用。
    網站根目錄的 sw.js 由 src/build.py 產生。快取是整個網域共用的，所以只清自己（tides- 開頭）的舊版本。 */
-const NAME = 'tides-05b8f53d98', FILES = ["./", "assets/tides.css?v=c2e05097", "assets/tides-sans.woff2?v=0c9c1d58", "assets/tides-tc.woff2?v=3985bb23", "assets/sims.js?v=e06f720e", "assets/tides.js?v=747aa80d", "assets/app.js?v=3c2e848d", "assets/moon.webp", "assets/earth.webp", "assets/earth-h.webp", "assets/icon.svg", "assets/licenses.txt", "manifest.webmanifest"];
+const NAME = 'tides-8b3f86cc82', FILES = ["./", "assets/tides.css?v=55ea2903", "assets/tides-sans.woff2?v=0c9c1d58", "assets/tides-tc.woff2?v=3985bb23", "assets/sims.js?v=e06f720e", "assets/tides.js?v=9d5b55eb", "assets/app.js?v=3c2e848d", "assets/moon.webp", "assets/earth.webp", "assets/earth-h.webp", "assets/icon.svg", "assets/licenses.txt", "manifest.webmanifest"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('tides-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

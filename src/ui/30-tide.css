@@ -24,7 +24,7 @@
 .tide-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
 .tide-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--tide)}
 @media (max-height:44rem) and (max-width:59.99rem){.tide-end>p{display:none}.tide-end ul{margin-top:.8rem}}
-@media (max-height:30rem) and (orientation:landscape){.tide{--note:-.5rem}.tide .beat{max-width:23rem}.tide .tide-note{display:none}}
+@media (max-height:30rem) and (orientation:landscape){.tide{--note:-.5rem}.tide .beat{max-width:23rem}.tide .beat h2,.tide .beat h3{font-size:1.95rem}.tide .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}.tide .tide-note{display:none}}
 @media (min-width:60rem){.tide{--note:0rem}.tide .beat{max-width:min(34rem,42vw)}.tide-hud text{font-size:1rem}.tide-tag{font-size:.88rem}.tide-tag b{font-size:1.1rem}.tide-clock{font-size:.9rem}.tide-clock b{font-size:1.9rem}.tide .safe>.tide-note{left:max(var(--gut),50% - 38rem + var(--gut));bottom:clamp(.7rem,2.6vh,1.6rem)}}
 .nojs .tide-hud,.nojs .tide-tag,.nojs .tide-clock{display:none!important}.nojs .tide .still{position:static;width:min(100%,25rem);height:auto;margin:0 auto}.nojs .tide .tide-note{position:static;margin:2.2rem var(--gut) 0;white-space:normal}
 @media (min-width:60rem){.nojs .tide .beat,.nojs .tide .tide-note{margin-left:max(var(--gut),50% - 38rem + var(--gut))}.nojs .tide .still{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:34rem}}

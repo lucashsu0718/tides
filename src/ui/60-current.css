@@ -36,7 +36,7 @@
 .current-still .current-hot{fill:#ffb27d}.current-still .current-cool{fill:#92ceff}.current-still .current-land{fill:#a3b0bd}
 :is(.no-gl.current,.nojs .current) :is(.current-tags,.current-tabs,.current-veil){display:none}
 .no-gl .current-still{position:absolute;left:0;top:calc(var(--bar-h) + env(safe-area-inset-top) + .6rem);width:100%;height:calc(100svh - var(--bar-h) - 21rem)}
-.current.no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
+.current.no-gl .beat.top{top:auto;bottom:var(--beat-b)}
 .nojs .current .current-still{width:min(100%,30rem);height:auto;margin:0 auto}
 .nojs .current .current-note{position:static;margin:2.2rem var(--gut) 0;white-space:normal}
 @media (min-width:60rem){.no-gl .current-still{left:46%;width:52%;top:calc(var(--bar-h) + 1.5rem);height:calc(100svh - var(--bar-h) - 3rem)}
