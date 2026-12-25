@@ -65,6 +65,7 @@ Tides.add(() => {
     /* 寬螢幕的字幕在左邊，地球的左緣要讓開；圓心往右移多少，看的經度就跟著往東轉一點 */
     const cap = (lo, la, R, t) => { const d = wide ? max(0, x0 + 6 - cx + R) : 0; return far(lo + asin(min(.9, d / R)) / rad * .85, la, R, cx + d, t + R) }, a = at, last = tops[beats.length - 1];
     const t0 = wide ? y0 + h * .12 : max(head + 30, H * .47), r0 = wide ? z4.R * 1.02 : min(W * .545, (H - t0) * .5), gx = wide ? min(cx + r0 * .035, W - r0 * .99) : cx + r0 * .035;      /* 片頭：標題在上面，整顆地球在下面 */
+    /* 第三個數字是 1：飛得很遠的那兩段，走過去的速度已經有快慢了，這裡就等速，中間才不會甩得太快 */
     return [
       [0, far(178, 5, r0, gx, t0 + r0)],
       [a[0][1], far(192, 4, r0 * 1.02, gx, t0 + r0 - 4)],
@@ -82,15 +83,15 @@ Tides.add(() => {
       [a[6][1], near(122.15, 23.75, z6.s, cx, z6.ty, z6.hz)],
       [a[7][0] + .02, near(121, 23.9, z7.s * .96, cx, z7.ty, z7.hz)],
       [a[7][1], near(121, 23.9, z7.s * .96, cx, z7.ty, z7.hz)],
-      [a[8][0] - .004, far(-24, 12, z8.R * .92, cx, z8.y)],
+      [a[8][0] - .002, far(-24, 12, z8.R * .92, cx, z8.y), 1],
       [a[8][0] + .02, far(-20, 8, z8.R * .92, cx, z8.y)],
       [a[8][1], far(30, -16, z8.R * .92, cx, z8.y)],
-      [1, far(182, 2, wide ? z8.R : min(W * .46, (last - y0) * .47), cx, wide ? z8.y : (y0 + last) / 2)]
+      [a[9][0] + .004, far(182, 2, wide ? z8.R : min(W * .46, (last - y0) * .47), cx, wide ? z8.y : (y0 + last) / 2), 1]
     ];
   }
   let film, dark;      /* dark：直式畫面裡，字幕後面那塊黑從哪個高度開始 */
   function view(p) {
-    let i = 0; while (i < film.length - 2 && p > film[i + 1][0]) i++; const [a, A] = film[i], [b, B] = film[i + 1], t = ramp(p, a, b), lin = k => mix(A[k], B[k], t), lg = k => A[k] * pow(B[k] / A[k], t), lo = lin('lo') * rad, la = lin('la') * rad, tilt = lin('tilt'), r = lg('r'), S = lg('S');
+    let i = 0; while (i < film.length - 2 && p > film[i + 1][0]) i++; const [a, A] = film[i], [b, B, even] = film[i + 1], t = even ? clamp((p - a) / (b - a)) : ramp(p, a, b), lin = k => mix(A[k], B[k], t), lg = k => A[k] * pow(B[k] / A[k], t), lo = lin('lo') * rad, la = lin('la') * rad, tilt = lin('tilt'), r = lg('r'), S = lg('S');
     const T = [cos(la) * cos(lo), cos(la) * sin(lo), sin(la)], N = [-sin(la) * cos(lo), -sin(la) * sin(lo), cos(la)], F = add(T.map(v => -cos(tilt) * v), N, sin(tilt)), Y = add(T.map(v => sin(tilt) * v), N, cos(tilt)), C = add(T, F, -r);
     return { x: lin('x'), y: lin('y'), f: S * r, S, C, F, Y, X: cross(F, Y), D: hypot(...C), near: ramp(tilt, 0, 30 * rad) };
   }
@@ -230,7 +231,7 @@ void main(){
     const a = at, [l1, l2, l3] = B.leg, first = 1 - ramp(p, a[0][1], a[0][1] + .025);      /* 片頭先看到完整的一圈，接著從頭一段一段畫 */
     return {
       p, first, grow: first > 0 ? 1 : key(p, [a[1][0], 0], [a[1][1] - .012, l1], [a[2][0], l1], [a[2][1] - .02, l2], [a[3][0], l2], [mix(a[3][0], a[3][1], .5), l3], [mix(a[3][0], a[3][1], .56), l3], [a[3][1] - .012, 1]), south: key(p, [a[4][0] + .008, 0], [a[4][1] - .012, 1]),
-      n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .025, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]),  deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] - .004, 1]),
+      n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .025, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]),  deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .016, 0], [a[8][1] - .004, 1]),
       trade: span(p, a[1][0] - .02, a[1][1] + .02), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .014, .014), season: span(p, a[7][0] - .004, a[7][1] + .016, .016), winter: ramp(p, mix(...a[7], .46), mix(...a[7], .54))
     };
   }
