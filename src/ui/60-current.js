@@ -66,8 +66,8 @@ Tides.add(() => {
     const cap = (lo, la, R, t) => { const d = wide ? max(0, x0 + 6 - cx + R) : 0; return far(lo + asin(min(.9, d / R)) / rad * .85, la, R, cx + d, t + R) }, a = at, last = tops[beats.length - 1];
     const t0 = wide ? y0 + h * .12 : max(head + 30, H * .47), r0 = wide ? z4.R * 1.02 : min(W * .545, (H - t0) * .5), gx = wide ? min(cx + r0 * .035, W - r0 * .99) : cx + r0 * .035;      /* 片頭：標題在上面，整顆地球在下面 */
     return [
-      [0, far(186, 5, r0, gx, t0 + r0)],
-      [a[0][1] * .5, far(187, 4, r0 * 1.02, gx, t0 + r0 - 6)],
+      [0, far(178, 5, r0, gx, t0 + r0)],
+      [a[0][1], far(192, 4, r0 * 1.02, gx, t0 + r0 - 4)],
       [a[1][0] - .005, cap(214, -7, u * (wide ? .66 : 1.05), top)],
       [a[1][1], cap(162, -7, u * (wide ? .66 : 1.05), top)],
       [a[2][0] + .02, cap(134, -15, u * (wide ? .86 : 1.7), top)],
@@ -217,7 +217,7 @@ void main(){
   function settle(dt) { for (const [k, e] of tagEls) { const g = goal[k] || 0, a = still.matches ? g : (now[k] ?? 0) + (g - (now[k] ?? 0)) * (1 - exp(-dt * 9)), b = abs(a - g) < .004 ? g : a; if (b !== now[k]) { now[k] = b; e.style.opacity = b.toFixed(3) } } }
 
   /* ---------- 整段的狀態 ---------- */
-  const globe = $('canvas'); let g, B, edge = 1, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const cap = Tides.captions(el), tabs = $('.current-tabs'), veil = $('.current-veil'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
+  const globe = $('canvas'); let g, B, edge = 1, seen = 0, ready = false, clock = 0, was = -1, size0 = '', lit = false; const tabs = $('.current-tabs'), veil = $('.current-veil'), thumb = tabs.querySelector('i'), btn = [...tabs.querySelectorAll('button')];
   const span = (p, a, b, w = .02) => ramp(p, a, a + w) * (1 - ramp(p, b - w, b));
   function build() {
     B = { n: bundle(NORTH, 24, { loop: true, fine: .16 }), s: bundle(SOUTH, 18, { loop: true, step: 1.5 }), su: bundle(SUMMER, 10, { step: .25, speed: .5, sway: .05, skew: 0 }), wi: bundle(WINTER, 10, { step: .25, speed: .5, sway: .05, skew: 0 }), d: bundle(DEEP, 9, { step: 2, speed: .55, sway: .16 }), u: bundle(SHALLOW, 5, { step: 2, speed: .55, sway: .16 }), tr: bundle(TRADE, 7, { step: 3, lift: 1.03, speed: 3.2, skew: 0, sway: 0 }), we: bundle(WEST, 6, { step: 3, lift: 1.03, speed: 2.6, skew: 0, sway: 0 }), mo: bundle(MONSOON, 5, { step: .5, lift: 1.004, speed: 1.4, skew: 0, sway: 0 }) };
@@ -227,11 +227,11 @@ void main(){
     const K = n.K, C = k => [0, 1, 2].map(i => n.P[(n.n * K + k) * 3 + i]); let k = 0; while (n.T[k] < B.home[0] || C(k)[2] < sin(21.75 * rad)) k++; B.day = [k]; for (let d = 0; B.day.length < 6; k++) { d += ang(C(k), C(k + 1)); if (d >= .773 * B.day.length) B.day.push(k + 1) }
   }
   function state(p) {
-    const a = at, [l1, l2, l3] = B.leg, first = 1 - ramp(p, a[0][1] * .62, a[0][1] + .006);      /* 片頭先看到完整的一圈，接著從頭一段一段畫 */
+    const a = at, [l1, l2, l3] = B.leg, first = 1 - ramp(p, a[0][1], a[0][1] + .025);      /* 片頭先看到完整的一圈，接著從頭一段一段畫 */
     return {
       p, first, grow: first > 0 ? 1 : key(p, [a[1][0], 0], [a[1][1] - .012, l1], [a[2][0], l1], [a[2][1] - .02, l2], [a[3][0], l2], [mix(a[3][0], a[3][1], .5), l3], [mix(a[3][0], a[3][1], .56), l3], [a[3][1] - .012, 1]), south: key(p, [a[4][0] + .008, 0], [a[4][1] - .012, 1]),
-      n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .02, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]),  deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] + .03, 1]),
-      trade: span(p, a[1][0] - .02, a[1][1] + .012), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .008, .014), season: span(p, a[7][0] - .004, a[7][1] + .01, .016), winter: ramp(p, mix(...a[7], .46), mix(...a[7], .54))
+      n: first > 0 ? first : 1 - .72 * ramp(p, a[7][1], a[8][0]), sort: span(p, a[5][0], a[5][1] + .025, .025), trip: key(p, [a[6][0] + .014, 0], [a[6][1] - .018, 4.75]), s: ramp(p, a[4][0], a[4][0] + .01) * (1 - ramp(p, a[5][1], a[6][0])) + .28 * ramp(p, a[8][0], a[8][1]),  deep: ramp(p, a[7][1] + .01, a[8][0] + .01), sink: key(p, [a[8][0] - .005, 0], [a[8][1] - .004, 1]),
+      trade: span(p, a[1][0] - .02, a[1][1] + .02), west: span(p, a[3][0], mix(a[3][0], a[3][1], .62)), day: span(p, a[6][0] + .006, a[6][1] + .014, .014), season: span(p, a[7][0] - .004, a[7][1] + .016, .016), winter: ramp(p, mix(...a[7], .46), mix(...a[7], .54))
     };
   }
 
@@ -271,7 +271,7 @@ void main(){
     if (s.trade > .01) wind(c, B.tr, clock, .9 * s.trade, wide ? 28 : 22, 140 * unitPx * u); if (s.west > .01) wind(c, B.we, clock, .9 * s.west, wide ? 24 : 18, 120 * unitPx * u);
   }
   function words(s, v) {
-    const p = s.p, a = at, f = (i, d = 0) => span(p, a[i][0] + d, a[i][1] + .004, .016), lo = Math.atan2(v.C[1], v.C[0]) / rad, L = (lo + 360) % 360; placed = []; goal = {};
+    const p = s.p, a = at, f = (i, d = 0) => span(p, a[i][0] + d, a[i][1] + .016, .016), lo = Math.atan2(v.C[1], v.C[0]) / rad, L = (lo + 360) % 360; placed = []; goal = {};
     cut = beats.flatMap((b, i) => p > a[i][0] - .012 && p < a[i][1] + .012 ? [[b.offsetLeft, tops[i], b.offsetLeft + b.offsetWidth, tops[i] + b.offsetHeight]] : []);
     const [l1, l2, l3] = B.leg, N = (k, ...r) => name(v, k, ...r);
     N('cw', 184, 27.5, f(4, .01)); N('ccw', 216, -28, f(4, .01) * ramp(s.south, .5, .9));
@@ -292,7 +292,7 @@ void main(){
       g.texture('earth', Tides.asset('earth.webp'), { mip: true, wrap: true }).then(() => { lit = true; was = -1; me.redraw() });
     },
     frame(p, t, dt) {
-      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) { measure(); film = shots(); dark = at.slice(1).flatMap(([a, z], i) => [a, z].map(q => [q, tops[i + 1] - H * (i === 5 ? .08 : .16)])); veil.classList.toggle('current-side', wide); unitPx = wide && W >= 960 ? 1.25 : 1; was = -1 } if (!g) return;
+      if (pin.clientWidth !== W || pin.clientHeight !== H) { measure(); film = shots(); dark = at.slice(1).flatMap(([a, z], i) => [a, z].map(q => [q, tops[i + 1] - H * (i === 5 ? .08 : .16)])); veil.classList.toggle('current-side', wide); unitPx = wide && W >= 960 ? 1.25 : 1; was = -1 } if (!g) return;
       /* 從上一段捲進來，地球從黑暗裡亮起來；往下一段離開，再暗下去。只改透明度，不用重畫 */
       if (!still.matches) { const r = el.getBoundingClientRect(), e = +(ramp(1 - r.top / H, .3, .95) * (1 - ramp(1 - r.bottom / H, 0, .55))).toFixed(3); if (e !== edge) { edge = e; for (const c of [globe, base, live]) c.style.opacity = e } }
       if (lit && seen < 1) { seen = still.matches ? 1 : min(1, seen + dt * 1.2); was = -1 }
@@ -306,5 +306,5 @@ void main(){
       settle(dt); paintLive(s, v, t);
     }
   });
-  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: scrollY + el.getBoundingClientRect().top + (el.offsetHeight - pin.offsetHeight) * mix(...at[7], +b.dataset.f), behavior: still.matches ? 'auto' : 'smooth' }) });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) me.to(mix(...at[7], +b.dataset.f)) }); Tides.hint(tabs, { page: 7 });
 });

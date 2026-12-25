@@ -1,4 +1,4 @@
-/* 下潛：鏡頭從月光照著的海面，一路沉到 2,000 公尺。捲動就是深度，水色、光柱、粒子、深度計、水溫和剖面圖全部由深度算出來。
+/* 下潛：鏡頭從月光照著的海面，一路沉到 2,000 公尺。進度就是深度，水色、光柱、粒子、深度計、水溫和剖面圖全部由深度算出來。
    水是一段著色器；數字和曲線是一般的元素與 SVG，疊在上面，字才清楚。 */
 Tides.add(() => {
   const el = document.querySelector('.dive'); if (!el) return;
@@ -82,7 +82,7 @@ void main(){
   gl_FragColor=vec4(film(c,gl_FragCoord.xy),1.);}`;
 
   /* ---------- 版面。字幕多高由瀏覽器排出來，所以量過才知道圖可以用哪一塊 ---------- */
-  const pin = $('.pin'), safe = $('.safe'), art = $('.dive-chart'), gauge = $('.dive-gauge'), tabs = $('.dive-tabs'), beats = $$('.beat'), cap = Tides.captions(el), F = {}; $$('[data-f]').forEach(e => (F[e.dataset.f] ??= []).push(e));
+  const pin = $('.pin'), safe = $('.safe'), art = $('.dive-chart'), gauge = $('.dive-gauge'), tabs = $('.dive-tabs'), beats = $$('.beat'), F = {}; $$('[data-f]').forEach(e => (F[e.dataset.f] ??= []).push(e));
   const heat = [...art.querySelectorAll('#dive-heat stop')].map(s => [s.getAttribute('offset') * 30, s.getAttribute('stop-color').match(/\w\w/g).map(x => parseInt(x, 16))]), grad = $('#dive-heat'), clip = $$('clipPath rect'), read = F.dot[0].firstElementChild, orb = $('#dive-orb'), ticks = $$('[data-t],[data-z]').map(e => ({ e, t: e.dataset.t && +e.dataset.t, z: e.dataset.z && +e.dataset.z }));
   const tint = t => { const c = key(t, ...heat); return `rgb(${c.map(Math.round)})` }, set = (e, o) => { for (const k in o) { const v = typeof o[k] === 'number' ? o[k].toFixed(2) : o[k]; if (e.getAttribute(k) !== v) e.setAttribute(k, v) } }, say = (e, t) => { if (e.textContent !== t) e.textContent = t };
   let W = 0, H = 0, big = 1, wide = false, G;
@@ -127,8 +127,10 @@ void main(){
     btn.forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1 }); says.forEach((s, j) => s.classList.toggle('on', j === i)); tabs.querySelector('i').style.transform = `translateX(${i * 100}%)`;
     pick = i; if (cur) { from = { h: cur.h, on: cur.on, t: cur.t.slice() }; go = 0; me.redraw() }
   }
-  tabs.addEventListener('click', e => { const i = btn.indexOf(e.target.closest('button')); if (i >= 0 && i !== pick) choose(i) });
-  tabs.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 3, ArrowUp: 3 }[e.key]; if (n) { e.preventDefault(); choose((pick + n) % 4); btn[pick].focus() } });
+  /* 這一頁自己播的時候，照順序把四個緯度各停一下；按了哪一個就停在那一個。TOUR 是這一頁的起、迄 */
+  const TOUR = beats[4].dataset.at.split(' ').map(Number), stop = i => { choose(i); me.to(mix(...TOUR, (i + .5) / 4), true) };
+  tabs.addEventListener('click', e => { const i = btn.indexOf(e.target.closest('button')); if (i >= 0) stop(i) });
+  tabs.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 3, ArrowUp: 3 }[e.key]; if (n) { e.preventDefault(); stop((pick + n) % 4); btn[pick].focus() } });
 
   let g, was = 0, v = 0; const soft = $('.dive-still i'), me = Tides.scene(el, {
     live: true,
@@ -138,7 +140,7 @@ void main(){
       g = Tides.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.5e6 : 9e5 }); if (g) g.onload = () => me.redraw();
     },
     frame(p, t, dt) {
-      if (pin.clientWidth !== W || safe.clientHeight !== H) measure(); cap(p);
+      if (pin.clientWidth !== W || safe.clientHeight !== H) measure(); if (p >= TOUR[0] - .02 && p <= TOUR[1]) { const i = Math.min(3, Math.floor(clamp((p - TOUR[0]) / (TOUR[1] - TOUR[0])) * 4)); if (i !== pick) choose(i) }
       if (go < 1) { go = still.matches ? 1 : Math.min(1, go + dt / .8); const k = 1 - (1 - go) ** 3, to = kinds[pick]; cur.h = mix(from.h, to.h, k); cur.on = mix(from.on, to.on, k); cur.t = to.t.map((v, i) => mix(from.t[i], v, k)) }
       const d = sink(p), u = ramp(p, .735, .78) * (1 - ramp(p, .92, .955)), now = chart(p, d, u), on = ramp(p, .085, .135) * (1 - ramp(p, .712, .732));
       gauge.style.opacity = on.toFixed(3); gauge.style.visibility = on < .01 ? 'hidden' : 'visible'; say(F.depth[0], comma(Math.round(d))); say(F.temp[0], now.toFixed(1)); F.temp[0].parentNode.style.color = tint(now);
@@ -154,5 +156,5 @@ void main(){
       }).draw(t, dt);
     }
   });
-  choose(0);
+  choose(0); Tides.hint(tabs, { page: 4 });
 });

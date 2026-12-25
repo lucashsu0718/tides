@@ -1,5 +1,5 @@
 /* 潮汐：畫面由 30-tide.js 的著色器畫；這裡排字幕，和疊在畫面上的標籤與細線 */
-.tide{--bg:#000;background:#000}
+.tide{--bg:#000;background:#000;--note:1.25rem}      /* --note：字幕和控制列之間要放得下一行附註 */
 .tide-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 .tide-hud g{opacity:0}
 .tide-hud text,.tide-names text{font:600 .875rem/1 var(--sans);fill:#f3f6f9;text-anchor:middle;dominant-baseline:central}
@@ -16,7 +16,7 @@
 .tide-tag{text-align:center;will-change:transform}
 .tide-tag b{display:block;font-size:.98rem;color:#fff}
 .tide-clock b{display:block;font:700 1.4rem/1.3 var(--display);color:#fff;font-variant-numeric:tabular-nums}
-.tide-note{left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);font:400 .75rem/1.4 var(--sans);color:#7d8894}
+.tide-note{left:var(--gut);bottom:calc(3.95rem + env(safe-area-inset-bottom));font:400 .75rem/1.4 var(--sans);color:#7d8894}
 .tide .beat b,.tide .beat span{white-space:nowrap}
 .tide-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
 .tide-end li{border-top:1px solid var(--hair)}
@@ -24,7 +24,7 @@
 .tide-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
 .tide-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--tide)}
 @media (max-height:44rem) and (max-width:59.99rem){.tide-end>p{display:none}.tide-end ul{margin-top:.8rem}}
-@media (max-height:30rem) and (orientation:landscape){.tide .beat{max-width:23rem}}
-@media (min-width:60rem){.tide .beat{max-width:min(34rem,42vw)}.tide-hud text{font-size:1rem}.tide-tag{font-size:.88rem}.tide-tag b{font-size:1.1rem}.tide-clock{font-size:.9rem}.tide-clock b{font-size:1.9rem}.tide-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (max-height:30rem) and (orientation:landscape){.tide{--note:-.5rem}.tide .beat{max-width:23rem}.tide .tide-note{display:none}}
+@media (min-width:60rem){.tide{--note:0rem}.tide .beat{max-width:min(34rem,42vw)}.tide-hud text{font-size:1rem}.tide-tag{font-size:.88rem}.tide-tag b{font-size:1.1rem}.tide-clock{font-size:.9rem}.tide-clock b{font-size:1.9rem}.tide .safe>.tide-note{left:max(var(--gut),50% - 38rem + var(--gut));bottom:clamp(.7rem,2.6vh,1.6rem)}}
 .nojs .tide-hud,.nojs .tide-tag,.nojs .tide-clock{display:none!important}.nojs .tide .still{position:static;width:min(100%,25rem);height:auto;margin:0 auto}.nojs .tide .tide-note{position:static;margin:2.2rem var(--gut) 0;white-space:normal}
 @media (min-width:60rem){.nojs .tide .beat,.nojs .tide .tide-note{margin-left:max(var(--gut),50% - 38rem + var(--gut))}.nojs .tide .still{position:absolute;inset:6rem max(var(--gut),50% - 36rem) auto auto;width:34rem}}

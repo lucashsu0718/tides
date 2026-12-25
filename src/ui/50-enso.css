@@ -10,8 +10,8 @@
 .enso-tabs button::before{content:"";position:absolute;inset:-.35rem 0}
 .enso-tabs button:focus-visible{border-radius:99rem;outline-offset:0}
 .enso-tabs button[aria-current]{color:var(--fg);font-weight:700}
-.enso-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:99rem;background:#fff;box-shadow:0 1px 2px rgba(14,19,24,.12),0 4px 14px -4px rgba(14,19,24,.3)}
-.enso-dk .enso-tabs i{background:#39424c}
+.enso-tabs i:not(.ring){position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:99rem;background:#fff;box-shadow:0 1px 2px rgba(14,19,24,.12),0 4px 14px -4px rgba(14,19,24,.3)}
+.enso-dk .enso-tabs i:not(.ring){background:#39424c}
 /* 畫面裡的標示 */
 .enso-tags,.enso-tags b{position:absolute;left:0;top:0;pointer-events:none}
 .enso-tags b{font:600 .84rem/1 var(--sans);white-space:nowrap;color:var(--fg);will-change:transform,opacity;opacity:0}

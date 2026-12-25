@@ -51,7 +51,7 @@ Tides.add(() => {
     box.addEventListener('keydown', e => { const i = b.indexOf(e.target), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: b.length - 1 }[e.key]; if (i < 0 || to === undefined) return; e.preventDefault(); const k = (to + b.length) % b.length; pick(k); b[k].focus() });
     return i => b.forEach((x, k) => { x.setAttribute('aria-checked', k === i); x.tabIndex = k === i ? 0 : -1 });
   }
-  const setYear = radio($('.ensolab-year', lab), y => show({ y }, lab)), setPlace = [lab, cmp].map(r => radio($('.ensolab-place', r), i => show({ p: P[i] }, r)));
+  const setYear = radio($('.ensolab-year', lab), y => { auto.stop(); show({ y }, lab) }), setPlace = [lab, cmp].map(r => radio($('.ensolab-place', r), i => { auto.stop(); show({ p: P[i] }, r) }));
 
   /* 兩段共用同一個地方；只念出使用者正在操作的那一段 */
   function show(o, from) {
@@ -60,11 +60,13 @@ Tides.add(() => {
     on($$('.ensolab-yr', lab), (e, k) => k === y); on($$('.ensolab-spot', lab), e => e.dataset.p === p); on(Object.values(panel), e => e === panel[p + y]); on(tables, e => e.dataset.p === p);
     if (from) $('[role=status]', from).textContent = from === lab ? `${YEAR[y]}的${t.name}：${BIG(p).map(k => k + $('b', t.rows[k][y]).textContent).join('，')}。` : `換成${t.name}，${t.sub}，三種年份的對照。`;
   }
-  show({});
+  /* 沒有人動手時，三種年份照順序各停一下；按了哪一個就停在那一個。按鈕發亮：先是四個地方，再來是三種年份 */
+  const auto = Tides.reel($('.ensolab-map', lab), $('.ensolab-auto', lab), 5, { name: '播放三種年份', next() { if (at.y > 1) return false; show({ y: at.y + 1 }) }, again: () => show({ y: 0 }) });
+  show({}); [lab, cmp].forEach(r => { const box = $('.ensolab-place', r); $$('button', box).forEach((b, i) => Tides.hint(b, { on: box, wait: .8 + i * .14 })) }); Tides.hint($('.ensolab-year', lab), { wait: 6 });
 
   /* 地圖也可以直接點；畫面外就停下動畫 */
   const map = $('.ensolab-map', lab), box = $$('.ensolab-spot i', lab);
-  map.addEventListener('click', e => { const near = box.map(b => { const r = b.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2) }); show({ p: P[near.indexOf(Math.min(...near))] }, lab) });
+  map.addEventListener('click', e => { const near = box.map(b => { const r = b.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2) }); auto.stop(); show({ p: P[near.indexOf(Math.min(...near))] }, lab) });
   new IntersectionObserver(es => es.forEach(e => { lab.classList.toggle('ensolab-live', e.isIntersecting) })).observe(map);
   const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); [lab, cmp].forEach(e => e.classList.add('ensolab-near')) } }, { rootMargin: '100% 0px' }); near.observe(lab); near.observe(cmp);
 });
