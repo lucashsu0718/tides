@@ -1,4 +1,4 @@
-/* 潮汐：從太空看月球怎麼把海水拉長。捲動就是時間：月球走到哪、地球轉了多少、鏡頭在哪裡，全部由進度 p 算出來。
+/* 潮汐：從太空看月球怎麼把海水拉長。月球走到哪、地球轉了多少、鏡頭在哪裡，全部由進度 p 算出來。
    座標：地心是原點、長度以地球半徑為 1、z 軸指向北極，月球在 xy 平面上公轉。鏡頭從 −y 那一側往上抬到北極上空，
    所以畫面的上方就是 +y，自轉和公轉在畫面上都是逆時針。 */
 Tides.add(() => {
@@ -71,7 +71,7 @@ void main(){
   function sky(p, run) {
     /* 從第一次滿潮起，過了幾小時。每到滿潮、乾潮就慢下來，手指滑得快也看得到 */
     const N = 8 * Math.PI * 24 / LUNAR, slow = x => x - .75 * sin(N * x) / N, h = 24 * slow(clamp((p - .175) / .19)) / slow(1) + (LUNAR - 24) * ramp(p, .43, .50);
-    run *= ramp(p, .92, .96);
+    run *= ramp(p, .94, .98);
     const moon = key(p, [.575, START + DAY * h / 24], [.655, 90], [.75, 90], [.825, 180], [.91, 180], [.985, 270]) + run;
     const az = key(p, [.02, START - 168], [.165, START]) + 15 * h + key(p, [.575, 0], [.67, 330], [.75, 330], [.84, 660], [.91, 660], [1, 960]) + run * 4;
     const a = ramp(p, .008, .07), b = ST * ramp(p, .59, .67); let e = key(p, [0, 50], [.075, 60], [.115, 61], [.19, 80], [.57, 82], [.66, 90], [.91, 90], [.985, 54]) * rad;
@@ -82,7 +82,7 @@ void main(){
     return { p, h, moon, az, ce: cos(e), se: sin(e), x, A: [R0 + K * (m + r), R0 + K * (m - r), R0 - 2 * K * m], L: l.map(v => v / n), sun: ramp(p, .59, .67), ring: ramp(p, .91, .965) };
   }
 
-  const pin = el.querySelector('.pin'), safe = el.querySelector('.safe'), hud = el.querySelector('.tide-hud'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), cap = Tides.captions(el);
+  const pin = el.querySelector('.pin'), safe = el.querySelector('.safe'), hud = el.querySelector('.tide-hud'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number));
   const G = Object.fromEntries([...hud.querySelectorAll('[data-g]')].map(e => [e.dataset.g, { e, t: [...e.querySelectorAll('text')], l: [...e.querySelectorAll('path')], c: [...e.querySelectorAll('circle')], on: null }]));
   const tag = el.querySelector('.tide-tag'), clock = el.querySelector('.tide-clock');
 
@@ -90,7 +90,7 @@ void main(){
   let W = 0, H = 0, BAR = 48, wide = false, big = 1, tops = [], left = 0, right = 0;
   function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.15 : 1; tops = beats.map(b => b.offsetTop); left = beats[0].offsetLeft; right = max(...beats.map(b => b.offsetLeft + b.offsetWidth)) }
   function room({ p, sun }) {
-    const top = BAR + 16 + 32 * sun, cap = key(p, ...beats.flatMap((b, i) => [[at[i][0], tops[i]], [at[i][1], tops[i]]])), low = wide ? safe.clientHeight - 30 : cap - 14;
+    const top = BAR + 16 + 32 * sun, cap = key(p, ...beats.flatMap((b, i) => [[at[i][0], tops[i]], [at[i][1], tops[i]]])), low = wide ? safe.clientHeight - (H > 480 ? 66 : 30) : cap - 14;      /* 寬螢幕下面正中間有控制列 */
     return { x0: wide ? right + 24 : 8, x1: W - (wide ? 36 : 8), y0: wide ? top + 12 : top, y1: low, cap };
   }
 
@@ -194,9 +194,9 @@ void main(){
       const i = new Image(); i.onload = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 256, 256); g.texture('moon', c, { mip: true }) }; i.src = Tides.asset('moon.webp');
     },
     frame(p, t, dt) {
-      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
-      /* 捲到底以後，月球自己慢慢繞下去；往回捲就倒回來 */
-      if (p < .9) run = 0; else if (!Tides.still.matches) run += dt * 16 * ramp(p, .97, 1);
+      if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
+      /* 播到最後，月球自己慢慢繞下去；往回拖就倒回來 */
+      if (p < .94) run = 0; else if (!Tides.still.matches) run += dt * 16 * ramp(p, .97, 1);
       if (lit) seen = Tides.still.matches ? 1 : min(1, seen + dt * 1.4);
       const s = sky(p, run % 360), v = frameUp(s), r = max(W * 1.15, 520), M = [RO * cos(s.moon * rad), RO * sin(s.moon * rad), 0]; paint(s, v); if (!g) return flat(s, v);
       g.set({ V: [v.ox / H, 1 - v.oy / H, v.f / H, v.D], E: [s.ce, s.se], Q: [wide ? right / H : 9, 1 - v.cap / H], W: [cos(s.x), sin(s.x)], A: s.A, L: s.L, M, U: [v.ox / H, 1 + (r - BAR - mix(-30, 13, s.sun)) / H, r / H, 1 - BAR / H], spin: ((s.az - 121) % 360) * rad, sun: s.sun, ring: s.ring, tail: key(p, [.37, .5], [.41, .16], [.57, .16], [.65, .5]), seen }).draw(t, dt);

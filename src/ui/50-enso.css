@@ -10,8 +10,8 @@
 .enso-tabs button::before{content:"";position:absolute;inset:-.35rem 0}
 .enso-tabs button:focus-visible{border-radius:99rem;outline-offset:0}
 .enso-tabs button[aria-current]{color:var(--fg);font-weight:700}
-.enso-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:99rem;background:#fff;box-shadow:0 1px 2px rgba(14,19,24,.12),0 4px 14px -4px rgba(14,19,24,.3)}
-.enso-dk .enso-tabs i{background:#39424c}
+.enso-tabs i:not(.ring){position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:99rem;background:#fff;box-shadow:0 1px 2px rgba(14,19,24,.12),0 4px 14px -4px rgba(14,19,24,.3)}
+.enso-dk .enso-tabs i:not(.ring){background:#39424c}
 /* 畫面裡的標示 */
 .enso-tags,.enso-tags b{position:absolute;left:0;top:0;pointer-events:none}
 .enso-tags b{font:600 .84rem/1 var(--sans);white-space:nowrap;color:var(--fg);will-change:transform,opacity;opacity:0}
@@ -40,7 +40,7 @@
 }
 @media (min-aspect-ratio:11/10) and (min-width:40rem) and (max-width:52rem){.enso .beat p{word-break:normal}}
 @media (min-aspect-ratio:11/10) and (max-height:30rem){       /* 手機橫放：只留最要緊的 */
- .enso-tags b{font-size:.74rem}.enso-read span{display:none}.enso-read b{font-size:1.15rem}
+ .enso-tags b{font-size:.74rem}.enso-read span{display:none}.enso-read b{font-size:1.15rem}.enso .remote.remote{width:17rem}
 }
 /* 沒有 WebGL 或沒有 JavaScript：正常年的方塊，用 SVG 畫 */
 .no-gl .enso-tabs,.no-gl .enso-tags,.no-gl .enso-read,.nojs .enso-tabs,.nojs .enso-tags,.nojs .enso-read{display:none}
@@ -49,7 +49,7 @@
 .enso-l1{fill:var(--mark)}.enso-l2{fill:var(--rule)}.enso-l3{fill:var(--soft);stroke:var(--fg3);stroke-width:.8;stroke-linejoin:round}.enso-p{fill:var(--card);fill-opacity:.92}
 .enso-i,.enso-w,.enso-r{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.enso-i{stroke:var(--fg2)}.enso-w{stroke:#fff}.enso-r{stroke:var(--tide);stroke-width:1.2;stroke-opacity:.7}
 .no-gl .enso-still{position:absolute;left:var(--enso-x);width:var(--enso-w);top:calc(var(--bar-h) + 1rem);height:calc(100svh - var(--bar-h) - 17rem)}
-.no-gl .beat.top{top:auto;bottom:clamp(2.2rem,8vh,5.5rem)}
+.no-gl .beat.top{top:auto;bottom:var(--beat-b)}
 .nojs .enso-still{width:min(100%,36rem);margin:auto}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.no-gl .enso-still{height:calc(100svh - var(--bar-h) - 3rem)}}
 /* 地形算好以前先不要露出來，免得看到還沒長好的方塊 */

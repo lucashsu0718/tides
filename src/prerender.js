@@ -32,7 +32,7 @@ const write = (name, o) => fs.writeFileSync(path.join(SRC, name), JSON.stringify
   }
   build();
   /* 分享預覽圖：就是首頁的開場 */
-  p = await page(1200, 630); await p.goto(url + '?only=hero'); await p.addStyleTag({ content: '.bar,.hero .cta,.hero .cue{display:none!important}.hero .tag{font-size:2.6rem!important;margin:0!important}.hero .eyebrow{font-size:1.5rem!important}.hero .copy{padding-bottom:3.2rem!important}.hero .base::before{inset:-3rem -9rem -3rem!important;background:radial-gradient(closest-side,rgba(2,9,17,.9),rgba(2,9,17,.72) 55%,rgba(2,9,17,0))!important}' }); await fonts(p); await p.waitForTimeout(4000);
+  p = await page(1200, 630); await p.goto(url + '?only=hero&at=0'); await p.addStyleTag({ content: '.bar,.leaves,.remote,.hero .cta,.hero .cue{display:none!important}.hero .tag{font-size:2.6rem!important;margin:0!important}.hero .eyebrow{font-size:1.5rem!important}.hero .copy{padding-bottom:3.2rem!important}.hero .base::before{inset:-3rem -9rem -3rem!important;background:radial-gradient(closest-side,rgba(2,9,17,.9),rgba(2,9,17,.72) 55%,rgba(2,9,17,0))!important}' }); await fonts(p); await p.waitForTimeout(4000);
   await p.screenshot({ path: path.join(ASSETS, 'share.jpg'), type: 'jpeg', quality: 88 });
   await b.close(); server.close(); console.log(errs.length ? '有錯誤：' + errs.join('；') : '完成，沒有錯誤');
 })().catch(e => { console.error(e); process.exit(1) });

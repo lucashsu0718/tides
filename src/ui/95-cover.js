@@ -28,6 +28,7 @@ const COVER = (() => {
       a = b;
     }
     box.innerHTML = `<ol>${li}</ol><svg viewBox="0 78 ${wd} ${ht - 78}" preserveAspectRatio="none" role="img" aria-label="從今天到${soon ? '學測' : '一個月後'}的理想潮位曲線，朔、望附近起伏最大，弦月附近最小">${s}</svg><p><span>今天 ${md(d0)}</span><span${soon ? ' class="xm">學測 ' + md(EXAM) + '～' + md(EXAM + 2).split('/')[1] : '>' + md(end)}</span></p>`;
+    const marks = [...box.querySelectorAll('li')].map(e => [e, parseFloat(e.style.left) / 100]); Tides.play(box, 5, k => { box.style.setProperty('--x', k.toFixed(4)); for (const [e, x] of marks) e.classList.toggle('off', k < x && k < 1) }, .6);
   }
   function home() {
     Tides.begin(); Tides.wake(); curve();

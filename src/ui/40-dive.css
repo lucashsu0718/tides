@@ -1,6 +1,6 @@
 /* 下潛：水由 40-dive.js 的著色器畫；這裡排深度計、水溫、剖面圖和字幕。
    --dive-x、--dive-r 是儀器那一欄的左、右邊界：手機占滿整個寬度，寬螢幕讓到右邊，左邊留給字幕和月光 */
-.dive{--bg:#01050a;--dive-x:var(--gut);--dive-r:var(--gut);background:#000}
+.dive{--note:1.25rem;--bg:#01050a;--dive-x:var(--gut);--dive-r:var(--gut);background:#000}
 .dive .beat p:not(.d,.eyebrow){color:#b9c6d2;word-break:keep-all}                    /* 只在標點後面換行，一句一行比較好讀 */
 .dive .beat span{white-space:nowrap}
 .dive-gauge{position:absolute;left:var(--dive-x);right:var(--dive-r);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:baseline;margin:0;color:#fff;opacity:0;visibility:hidden;will-change:opacity}
@@ -20,13 +20,13 @@
 .dive-names text:not(.d){font-size:.74rem}
 .dive-read{stroke:#dcebfa;stroke-opacity:.45;fill:none}
 .dive-dot{fill:#fff}
-.dive-note{position:absolute;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);margin:0;font:400 .75rem/1.4 var(--sans);color:#8894a0;white-space:nowrap}.js .dive-note{opacity:0}
+.dive-note{position:absolute;left:var(--gut);bottom:calc(3.95rem + env(safe-area-inset-bottom));margin:0;font:400 .75rem/1.4 var(--sans);color:#8894a0;white-space:nowrap}.js .dive-note{opacity:0}
 /* 換緯度 */
 .dive-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:25rem;margin-top:1rem;padding:3px;border-radius:99rem;background:rgba(200,222,245,.13)}
 .dive-tabs button{position:relative;border:0;background:none;min-height:2.75rem;padding:0;font:600 .95rem/1 var(--sans);color:#c6d2dd;border-radius:99rem;-webkit-tap-highlight-color:transparent;transition:color .25s}
 .dive-tabs button[aria-checked=true]{color:#05080b;font-weight:700}
 .dive-tabs button:focus-visible{border-radius:99rem;outline-offset:1px}
-.dive-tabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:99rem;background:#f3f6f9;transition:transform .45s var(--ease)}
+.dive-tabs i:not(.ring){position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:99rem;background:#f3f6f9;transition:transform .45s var(--ease)}
 .dive-says{display:grid}
 .js .dive-says p{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .35s}.js .dive-says p.on{visibility:visible;opacity:1}.js .dive-says b{display:none}
 /* 結尾的連結，和潮汐那一段同一種排法 */
@@ -40,7 +40,8 @@
  .dive{--dive-x:50%;--dive-r:max(var(--gut),50% - 41rem)}
  .dive .beat{max-width:min(31rem,50% - var(--gut) - 1.5rem)}
 }
-@media (min-width:60rem){.dive-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (max-height:30rem) and (orientation:landscape){.dive{--note:-.5rem}.dive .beat h2,.dive .beat h3{font-size:1.95rem}.dive .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}.dive-note{display:none}}
+@media (min-width:60rem){.dive{--note:0rem}.dive-note{left:max(var(--gut),50% - 38rem + var(--gut));bottom:clamp(.7rem,2.6vh,1.6rem)}}
 @media (min-width:60rem){
  .dive-chart text{font-size:.95rem}.dive-chart text.d{font-size:1.2rem}.dive-names text:not(.d){font-size:.95rem}.dive-line{stroke-width:3.6}
 }

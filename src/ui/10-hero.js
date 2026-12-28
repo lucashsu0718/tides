@@ -45,7 +45,7 @@ void main(){
     c.width = 1024; c.height = 512; set(300); let m = x.measureText('Tides'); const s = 300 * 1012 / (m.actualBoundingBoxRight + m.actualBoundingBoxLeft); set(s); m = x.measureText('Tides'); const h = m.actualBoundingBoxAscent + 3;
     x.fillText('Tides', m.actualBoundingBoxLeft + 6, 512 - 1); return { c, h: h / 1024, fill: h / 512 };
   }
-  let g, asp = .4, me; const cap = Tides.captions(el), copy = el.querySelector('.copy'), pin = el.querySelector('.pin');
+  let g, asp = .4, me; const pin = el.querySelector('.pin');
   me = Tides.scene(el, {
     live: true,
     async start() {
@@ -53,7 +53,7 @@ void main(){
       await document.fonts.load('600 260px "Tides Sans"', 'Tides').catch(() => { }); const t = title(); asp = t.h; g.set({ FILL: t.fill }).texture('title', t.c, { mip: true }); g.texture('moon', Tides.asset('moon.webp')).then(() => el.classList.add('lit'));
     },
     frame(p, t, dt) {
-      cap(p); copy.style.opacity = (1 - ramp(p, .03, .16)).toFixed(3); copy.style.visibility = p > .16 ? 'hidden' : 'visible'; if (!g) return;
+      if (!g) return;
       const a = pin.clientWidth / pin.clientHeight, tall = a < .9, wide = tall ? a * .86 : Math.min(a * .56, .95), high = wide * asp, hz = tall ? .47 : .40;
       const rise = ramp(p, .05, .55), dive = ramp(p, .5, 1), up = ramp(p, 0, .6);
       const r = tall ? a * .27 : .115, y = tall ? .775 : .845;
