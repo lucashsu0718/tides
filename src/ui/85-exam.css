@@ -2,7 +2,7 @@
 .until .wrap>header{margin-bottom:clamp(1.5rem,4vw,2.5rem)}
 .tides{margin:0 calc(var(--gut)*-1) 1.4rem}
 .tides ol{list-style:none;margin:0;padding:0;position:relative;height:4.6rem}
-.tides li{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;white-space:nowrap;color:var(--fg)}
+.tides li{position:absolute;top:0;left:clamp(1.4rem,var(--at),100% - 1.4rem);transform:translateX(-50%);text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;white-space:nowrap;color:var(--fg)}
 .tides li b{display:block;font-weight:500;color:var(--fg3);font-variant-numeric:tabular-nums}
 .tides .ph{--k:0;display:block;width:1.5rem;height:1.5rem;margin:0 auto .35rem;border-radius:50%;background:#e9eef4}
 .tides .ph.k0{background:#1a2026;box-shadow:inset 0 0 0 1.5px #55616d}
