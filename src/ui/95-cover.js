@@ -24,11 +24,11 @@ const COVER = (() => {
     /* 朔、上弦、望、下弦：從新月起每 90° 一個 */
     for (let i = 0, a = skyAt(julian(d0)).e; i < days * 24; i++) {
       const d = d0 + (i + 1) / 24, b = skyAt(julian(d)).e, n = Math.floor(b / 90) % 4;
-      if (Math.floor(a / 90) !== Math.floor(b / 90)) { const x = X(d) / wd * 100; if (x > 4 && x < 96) li += `<li style="left:${x.toFixed(1)}%"><i class="ph k${n}"></i>${['大潮', '小潮'][n % 2]}<b>${md(Math.floor(d))}</b></li>` }
+      if (Math.floor(a / 90) !== Math.floor(b / 90)) { const x = X(d) / wd * 100; if (x > 4 && x < 96) li += `<li style="--at:${x.toFixed(1)}%"><i class="ph k${n}"></i>${['大潮', '小潮'][n % 2]}<b>${md(Math.floor(d))}</b></li>` }
       a = b;
     }
     box.innerHTML = `<ol>${li}</ol><svg viewBox="0 78 ${wd} ${ht - 78}" preserveAspectRatio="none" role="img" aria-label="從今天到${soon ? '學測' : '一個月後'}的理想潮位曲線，朔、望附近起伏最大，弦月附近最小">${s}</svg><p><span>今天 ${md(d0)}</span><span${soon ? ' class="xm">學測 ' + md(EXAM) + '～' + md(EXAM + 2).split('/')[1] : '>' + md(end)}</span></p>`;
-    const marks = [...box.querySelectorAll('li')].map(e => [e, parseFloat(e.style.left) / 100]); Tides.play(box, 5, k => { box.style.setProperty('--x', k.toFixed(4)); for (const [e, x] of marks) e.classList.toggle('off', k < x && k < 1) }, .6);
+    const marks = [...box.querySelectorAll('li')].map(e => [e, parseFloat(e.style.getPropertyValue('--at')) / 100]); Tides.play(box, 5, k => { box.style.setProperty('--x', k.toFixed(4)); for (const [e, x] of marks) e.classList.toggle('off', k < x && k < 1) }, .6);
   }
   function home() {
     Tides.begin(); Tides.wake(); curve();
